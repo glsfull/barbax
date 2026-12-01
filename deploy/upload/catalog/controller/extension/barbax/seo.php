@@ -1,0 +1,282 @@
+<?php
+/**
+ * Barbax SEO events for ocStore 3.0.3.7 (no core files are modified).
+ *
+ * Registered in oc_event by deploy/sql/01_events.sql:
+ *   catalog/view/common/header/before              -> extension/barbax/seo/header
+ *   catalog/view/product/category/before           -> extension/barbax/seo/categoryBefore
+ *   catalog/view/common/home/after                 -> extension/barbax/seo/home
+ *   catalog/view/product/category/after            -> extension/barbax/seo/category
+ *   catalog/view/product/product/after             -> extension/barbax/seo/product
+ *   catalog/view/information/information/after     -> extension/barbax/seo/information
+ *   catalog/view/information/contact/after         -> extension/barbax/seo/contact
+ *
+ * What it does:
+ *   - canonical: self-canonical on categories, brands, specials and information pages, including ?page=N
+ *     (the theme prints no canonical there); sort/limit/filter variants point to the clean URL;
+ *   - pagination: " — страница N" in <title>/description and the SEO text only on the first page;
+ *   - noindex,follow on internal search results;
+ *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
+ *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
+ *     Product/Offer/BreadcrumbList are already printed by the Unishop2 theme and are not duplicated.
+ *
+ * Every handler returns null so the remaining event handlers keep running.
+ * Debug: set BARBAX_SEO_DEBUG=1 in the environment (or define it) to write traces to the ocStore error log.
+ */
+class ControllerExtensionBarbaxSeo extends Controller {
+	// Facts from https://barbax.ru/contacts (checked 01.12.2026). Keep in sync with the contacts page.
+	const STREET = 'ул. Люблинская, д. 141';
+	const CITY = 'Москва';
+	const COUNTRY = 'RU';
+	const HOURS = 'Mo-Fr 09:00-18:00';
+	const PRICE_RANGE = '₽₽';
+
+	private function debug($message) {
+		if (getenv('BARBAX_SEO_DEBUG') === '1' || (defined('BARBAX_SEO_DEBUG') && BARBAX_SEO_DEBUG)) {
+			$this->log->write('[barbax_seo] ' . $message);
+		}
+	}
+
+	private function page() {
+		return isset($this->request->get['page']) ? max(1, (int)$this->request->get['page']) : 1;
+	}
+
+	private function base() {
+		return rtrim($this->config->get('config_ssl') ? $this->config->get('config_ssl') : $this->config->get('config_url'), '/') . '/';
+	}
+
+	/** Canonical URL of the current page or '' when the page is left untouched (products keep the theme value). */
+	private function canonical() {
+		$route = isset($this->request->get['route']) ? (string)$this->request->get['route'] : 'common/home';
+		$page = $this->page();
+		$suffix = $page > 1 ? '&page=' . $page : '';
+
+		switch ($route) {
+			case 'common/home':
+				return $this->url->link('common/home');
+			case 'product/category':
+				if (empty($this->request->get['path'])) {
+					return '';
+				}
+				$parts = explode('_', (string)$this->request->get['path']);
+				return $this->url->link('product/category', 'path=' . (int)end($parts) . $suffix);
+			case 'product/manufacturer/info':
+				if (empty($this->request->get['manufacturer_id'])) {
+					return '';
+				}
+				return $this->url->link('product/manufacturer/info', 'manufacturer_id=' . (int)$this->request->get['manufacturer_id'] . $suffix);
+			case 'product/special':
+				return $this->url->link('product/special', ltrim($suffix, '&'));
+			case 'information/information':
+				if (empty($this->request->get['information_id'])) {
+					return '';
+				}
+				return $this->url->link('information/information', 'information_id=' . (int)$this->request->get['information_id']);
+			case 'information/contact':
+				return $this->url->link('information/contact');
+		}
+		return '';
+	}
+
+	/** view/common/header/before */
+	public function header(&$route, &$data) {
+		$canonical = $this->canonical();
+		if ($canonical !== '') {
+			$links = array();
+			foreach (isset($data['links']) ? $data['links'] : array() as $link) {
+				if (!isset($link['rel']) || $link['rel'] !== 'canonical') {
+					$links[] = $link;
+				}
+			}
+			array_unshift($links, array('href' => $canonical, 'rel' => 'canonical'));
+			$data['links'] = $links;
+			$this->debug('canonical ' . $canonical);
+		}
+
+		$page = $this->page();
+		if ($page > 1 && !empty($data['title']) && strpos($data['title'], 'страница ' . $page) === false) {
+			$data['title'] .= ' — страница ' . $page;
+			if (!empty($data['description'])) {
+				$data['description'] = 'Страница ' . $page . '. ' . $data['description'];
+			}
+		}
+
+		$route_now = isset($this->request->get['route']) ? (string)$this->request->get['route'] : '';
+		if (in_array($route_now, array('product/search', 'product/compare'), true)) {
+			$data['barbax_robots'] = 'noindex, follow';
+		}
+		return null;
+	}
+
+	/** view/common/header/after: robots meta for search results (no template change needed). */
+	public function headerAfter(&$route, &$data, &$output) {
+		if (!empty($data['barbax_robots']) && stripos($output, 'name="robots"') === false) {
+			$output = $this->inject($output, '<meta name="robots" content="' . $data['barbax_robots'] . '" />');
+		}
+		return null;
+	}
+
+	/** view/product/category/before: the SEO text is shown only on the first page of a category. */
+	public function categoryBefore(&$route, &$data) {
+		if ($this->page() > 1 && isset($data['description'])) {
+			$data['description'] = '';
+		}
+		return null;
+	}
+
+	/** view/common/home/after */
+	public function home(&$route, &$data, &$output) {
+		$base = $this->base();
+		$org = array(
+			'@context' => 'https://schema.org',
+			'@type' => 'Organization',
+			'@id' => $base . '#organization',
+			'name' => $this->config->get('config_name'),
+			'url' => $base,
+			'telephone' => $this->config->get('config_telephone'),
+			'email' => $this->config->get('config_email'),
+			'address' => $this->address(),
+		);
+		if ($this->config->get('config_logo')) {
+			$org['logo'] = $base . 'image/' . $this->config->get('config_logo');
+		}
+		$site = array(
+			'@context' => 'https://schema.org',
+			'@type' => 'WebSite',
+			'@id' => $base . '#website',
+			'url' => $base,
+			'name' => $this->config->get('config_name'),
+			'inLanguage' => 'ru-RU',
+			'publisher' => array('@id' => $base . '#organization'),
+			'potentialAction' => array(
+				'@type' => 'SearchAction',
+				'target' => array(
+					'@type' => 'EntryPoint',
+					'urlTemplate' => $base . 'index.php?route=product/search&search={search_term_string}',
+				),
+				'query-input' => 'required name=search_term_string',
+			),
+		);
+		$output = $this->inject($output, $this->ld($org) . $this->ld($site) . $this->ld($this->store()) . $this->faq($data, 'description'));
+		return null;
+	}
+
+	/** view/information/contact/after */
+	public function contact(&$route, &$data, &$output) {
+		$output = $this->inject($output, $this->ld($this->store()));
+		return null;
+	}
+
+	/** view/product/category/after */
+	public function category(&$route, &$data, &$output) {
+		$ld = '';
+		if (!empty($data['products'])) {
+			$limit = isset($this->request->get['limit']) ? (int)$this->request->get['limit'] : count($data['products']);
+			$offset = ($this->page() - 1) * max(1, $limit);
+			$items = array();
+			foreach (array_values($data['products']) as $i => $product) {
+				if (empty($product['href']) || empty($product['name'])) {
+					continue;
+				}
+				$items[] = array('@type' => 'ListItem', 'position' => $offset + $i + 1,
+				                 'url' => html_entity_decode($product['href'], ENT_QUOTES, 'UTF-8'),
+				                 'name' => strip_tags(html_entity_decode($product['name'], ENT_QUOTES, 'UTF-8')));
+			}
+			if ($items) {
+				$ld .= $this->ld(array('@context' => 'https://schema.org', '@type' => 'ItemList',
+				                       'name' => isset($data['heading_title']) ? strip_tags(html_entity_decode($data['heading_title'], ENT_QUOTES, 'UTF-8')) : '',
+				                       'numberOfItems' => count($items), 'itemListElement' => $items));
+			}
+		}
+		if ($this->page() === 1) {
+			$ld .= $this->faq($data, 'description');
+		}
+		$output = $this->inject($output, $ld);
+		return null;
+	}
+
+	/** view/product/product/after */
+	public function product(&$route, &$data, &$output) {
+		$output = $this->inject($output, $this->faq($data, 'description'));
+		return null;
+	}
+
+	/** view/information/information/after */
+	public function information(&$route, &$data, &$output) {
+		$output = $this->inject($output, $this->faq($data, 'description'));
+		return null;
+	}
+
+	// ------------------------------------------------------------------ helpers
+
+	private function address() {
+		return array('@type' => 'PostalAddress', 'streetAddress' => self::STREET, 'addressLocality' => self::CITY,
+		             'addressCountry' => self::COUNTRY);
+	}
+
+	private function store() {
+		$base = $this->base();
+		$store = array(
+			'@context' => 'https://schema.org',
+			'@type' => 'Store',
+			'@id' => $base . '#store',
+			'name' => $this->config->get('config_name'),
+			'url' => $base,
+			'telephone' => $this->config->get('config_telephone'),
+			'email' => $this->config->get('config_email'),
+			'address' => $this->address(),
+			'openingHours' => self::HOURS,
+			'priceRange' => self::PRICE_RANGE,
+			'parentOrganization' => array('@id' => $base . '#organization'),
+		);
+		if ($this->config->get('config_logo')) {
+			$store['image'] = $base . 'image/' . $this->config->get('config_logo');
+		}
+		return $store;
+	}
+
+	/**
+	 * FAQPage from <div class="seo-faq"><h3>question</h3><p>answer</p>…</div> inside the page description.
+	 * The questions are visible on the page, as Google and Yandex require for FAQ markup.
+	 */
+	public static function faqItems($html) {
+		$html = html_entity_decode((string)$html, ENT_QUOTES, 'UTF-8');
+		if (!preg_match('#<div[^>]*class="[^"]*seo-faq[^"]*"[^>]*>(.*?)</div>#su', $html, $block)) {
+			return array();
+		}
+		preg_match_all('#<h3[^>]*>(.*?)</h3>(.*?)(?=<h3|$)#su', $block[1], $m, PREG_SET_ORDER);
+		$items = array();
+		foreach ($m as $qa) {
+			$q = trim(preg_replace('/\s+/u', ' ', strip_tags($qa[1])));
+			$a = trim(preg_replace('/\s+/u', ' ', strip_tags($qa[2])));
+			if ($q !== '' && $a !== '') {
+				$items[] = array('@type' => 'Question', 'name' => $q,
+				                 'acceptedAnswer' => array('@type' => 'Answer', 'text' => $a));
+			}
+		}
+		return $items;
+	}
+
+	private function faq($data, $key) {
+		$items = isset($data[$key]) ? self::faqItems($data[$key]) : array();
+		if (!$items) {
+			return '';
+		}
+		return $this->ld(array('@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $items));
+	}
+
+	private function ld($obj) {
+		$json = json_encode($obj, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		// "</" must not appear inside a <script> element
+		return '<script type="application/ld+json">' . str_replace('</', '<\/', $json) . '</script>' . "\n";
+	}
+
+	/** Inserts markup before </head> (falls back to the end of the document). */
+	public static function inject($output, $markup) {
+		if ($markup === '' || !is_string($output)) {
+			return $output;
+		}
+		$pos = stripos($output, '</head>');
+		return $pos === false ? $output . $markup : substr($output, 0, $pos) . $markup . substr($output, $pos);
+	}
+}

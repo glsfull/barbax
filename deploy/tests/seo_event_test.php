@@ -1,0 +1,111 @@
+<?php
+/**
+ * Unit test for deploy/upload/catalog/controller/extension/barbax/seo.php with minimal ocStore stubs.
+ * Run: php deploy/tests/seo_event_test.php   (exit code 0 = all checks passed)
+ */
+error_reporting(E_ALL);
+
+class Controller {
+	protected $registry;
+	public function __construct($registry) { $this->registry = $registry; }
+	public function __get($key) { return $this->registry[$key]; }
+}
+class StubConfig {
+	public $v = array('config_ssl' => 'https://barbax.ru/', 'config_url' => 'http://barbax.ru/', 'config_name' => 'Barbax',
+	                  'config_telephone' => '+7 (495) 532-30-66', 'config_email' => 'info@barbax.ru',
+	                  'config_logo' => 'catalog/logo.png');
+	public function get($k) { return isset($this->v[$k]) ? $this->v[$k] : null; }
+}
+class StubUrl {
+	public function link($route, $args = '') {
+		$map = array('common/home' => '', 'product/category' => 'rozetki_i_vyklyuchateli/', 'information/contact' => 'contacts',
+		             'information/information' => 'o_kompanii', 'product/special' => 'specials/');
+		$page = preg_match('/page=(\d+)/', $args, $m) ? '?page=' . $m[1] : '';
+		return 'https://barbax.ru/' . rtrim($map[$route], '/') . ($page ? '/' . $page : '');
+	}
+}
+class StubLog { public function write($m) {} }
+class StubRequest { public $get = array(); }
+
+require __DIR__ . '/../upload/catalog/controller/extension/barbax/seo.php';
+
+$fail = 0;
+function check($cond, $name) { global $fail; echo ($cond ? 'ok   ' : 'FAIL ') . $name . "\n"; if (!$cond) $fail++; }
+function lds($html) {
+	preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+	return array_map(function ($j) { return json_decode($j, true); }, $m[1]);
+}
+
+$req = new StubRequest();
+$reg = array('config' => new StubConfig(), 'url' => new StubUrl(), 'log' => new StubLog(), 'request' => $req);
+$c = new ControllerExtensionBarbaxSeo($reg);
+$route = 'x';
+
+// canonical on page 1 of a category, the theme's wrong canonical is replaced, prev/next stay
+$req->get = array('route' => 'product/category', 'path' => '24_59');
+$data = array('title' => 'Розетки', 'description' => 'desc',
+              'links' => array(array('href' => 'https://barbax.ru/?wrong', 'rel' => 'canonical'), array('href' => 'n', 'rel' => 'next')));
+check($c->header($route, $data) === null, 'handler returns null');
+check($data['links'][0] == array('href' => 'https://barbax.ru/rozetki_i_vyklyuchateli', 'rel' => 'canonical'), 'self canonical page 1');
+check(count($data['links']) === 2 && $data['links'][1]['rel'] === 'next', 'one canonical, next kept');
+check($data['title'] === 'Розетки', 'title unchanged on page 1');
+
+// page 2: self canonical with page, title/description suffix, SEO text hidden
+$req->get = array('route' => 'product/category', 'path' => '24_59', 'page' => '2');
+$data = array('title' => 'Розетки', 'description' => 'desc', 'links' => array());
+$c->header($route, $data);
+check($data['links'][0]['href'] === 'https://barbax.ru/rozetki_i_vyklyuchateli/?page=2', 'self canonical page 2');
+check($data['title'] === 'Розетки — страница 2' && strpos($data['description'], 'Страница 2. ') === 0, 'page 2 title/description');
+$cat = array('description' => '<p>text</p>');
+$c->categoryBefore($route, $cat);
+check($cat['description'] === '', 'SEO text only on page 1');
+
+// search: noindex, follow
+$req->get = array('route' => 'product/search', 'search' => 'x');
+$data = array('title' => 'Поиск', 'links' => array());
+$c->header($route, $data);
+$out = '<html><head><title>x</title></head><body></body></html>';
+$c->headerAfter($route, $data, $out);
+check(strpos($out, '<meta name="robots" content="noindex, follow" /></head>') !== false, 'search noindex');
+
+// category ItemList + FAQ
+$req->get = array('route' => 'product/category', 'path' => '59');
+$faq = '&lt;h2&gt;Вопросы&lt;/h2&gt;&lt;div class=&quot;seo-faq&quot;&gt;&lt;h3&gt;Какая высота?&lt;/h3&gt;&lt;p&gt;30 см от пола.&lt;/p&gt;&lt;h3&gt;Есть доставка?&lt;/h3&gt;&lt;p&gt;Да, по России.&lt;/p&gt;&lt;/div&gt;';
+$data = array('heading_title' => 'Розетки', 'description' => $faq, 'products' => array(
+	array('name' => 'Розетка &amp; рамка', 'href' => 'https://barbax.ru/a?x=1&amp;y=2'), array('name' => 'B', 'href' => 'https://barbax.ru/b')));
+$out = '<html><head></head><body></body></html>';
+$c->category($route, $data, $out);
+$ld = lds($out);
+check(count($ld) === 2 && $ld[0]['@type'] === 'ItemList' && $ld[0]['numberOfItems'] === 2, 'ItemList');
+check($ld[0]['itemListElement'][0]['name'] === 'Розетка & рамка' && $ld[0]['itemListElement'][0]['url'] === 'https://barbax.ru/a?x=1&y=2', 'ItemList decoded');
+check($ld[1]['@type'] === 'FAQPage' && count($ld[1]['mainEntity']) === 2 && $ld[1]['mainEntity'][1]['acceptedAnswer']['text'] === 'Да, по России.', 'FAQPage');
+check(strpos($out, '</script>' . "\n" . '</head>') !== false, 'injected before </head>');
+
+// page 3 ItemList positions continue
+$req->get = array('route' => 'product/category', 'path' => '59', 'page' => '3', 'limit' => '2');
+$out = '<head></head>';
+$c->category($route, $data, $out);
+$ld = lds($out);
+check($ld[0]['itemListElement'][0]['position'] === 5 && count($ld) === 1, 'ItemList offset, no FAQ on page 3');
+
+// home: Organization, WebSite+SearchAction, Store
+$req->get = array();
+$data = array();
+$out = '<head></head>';
+$c->home($route, $data, $out);
+$ld = lds($out);
+$types = array_map(function ($x) { return $x['@type']; }, $ld);
+check($types === array('Organization', 'WebSite', 'Store'), 'home types ' . implode(',', $types));
+check(strpos($ld[1]['potentialAction']['target']['urlTemplate'], '{search_term_string}') !== false, 'SearchAction template');
+check($ld[2]['address']['addressLocality'] === 'Москва' && $ld[0]['logo'] === 'https://barbax.ru/image/catalog/logo.png', 'address/logo');
+
+// no FAQ block -> nothing injected; output without </head> gets markup appended
+check(ControllerExtensionBarbaxSeo::faqItems('<p>no faq</p>') === array(), 'no faq');
+check(ControllerExtensionBarbaxSeo::inject('abc', '') === 'abc', 'empty inject');
+$out = 'abc';
+$data = array('description' => '<div class="seo-faq"><h3>Q</h3><p>A &lt;/script&gt;</p></div>');
+$c->product($route, $data, $out);
+check(substr_count($out, '</script>') === 1 && strpos($out, 'abc<script') === 0, 'no tag leaks into JSON, appended');
+
+echo $fail ? "$fail check(s) failed\n" : "all checks passed\n";
+exit($fail ? 1 : 0);

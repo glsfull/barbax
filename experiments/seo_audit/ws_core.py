@@ -63,22 +63,25 @@ DROP = [
      r'\bc\b|метров|катушк|силов|\d+ ?м\b', 'нецелевая формулировка'),
 ]
 
-# Info pages and planned blog articles (new URLs) — informational intent.
+# Info pages and planned articles (new URLs) — informational intent.
 BLOG = {
-    'prohodnoj': ('/blog/kak-podklyuchit-prohodnoj-vyklyuchatel', 'Статья: как подключить проходной и перекрёстный выключатель'),
-    'dvuhklav': ('/blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel', 'Статья: как подключить двухклавишный выключатель'),
-    'podkl': ('/blog/kak-podklyuchit-vyklyuchatel-i-rozetku-werkel', 'Статья: как подключить выключатель и розетку Werkel'),
-    'termo': ('/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola', 'Статья: как выбрать и подключить терморегулятор тёплого пола'),
-    'ramka': ('/blog/kak-vybrat-ramku-werkel', 'Статья: как выбрать рамку и собрать блок'),
-    'razobrat': ('/blog/kak-razobrat-rozetku-werkel', 'Статья: как разобрать розетку и выключатель Werkel'),
-    'retro': ('/blog/retro-provodka-v-derevyannom-dome', 'Статья: ретро-проводка в деревянном доме'),
-    'vysota': ('/blog/vysota-ustanovki-rozetok', 'Статья: высота установки розеток и выключателей'),
-    'brand': ('/blog/werkel-chej-brend', 'Статья: Werkel — чей бренд, где производится, сравнение'),
-    'usb': ('/blog/kak-vybrat-usb-rozetku', 'Статья: как выбрать USB-розетку'),
-    'dimmer': ('/blog/kak-podklyuchit-dimmer', 'Статья: как выбрать и подключить диммер'),
-    'datchik': ('/blog/kak-podklyuchit-datchik-dvizheniya', 'Статья: как подключить датчик движения'),
-    'internet': ('/blog/kak-podklyuchit-internet-rozetku-rj45', 'Статья: как подключить интернет-розетку RJ-45'),
+    'prohodnoj': ('/kak-podklyuchit-prohodnoj-vyklyuchatel', 'Статья: как подключить проходной и перекрёстный выключатель'),
+    'dvuhklav': ('/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel', 'Статья: как подключить двухклавишный выключатель'),
+    'podkl': ('/kak-podklyuchit-vyklyuchatel-i-rozetku-werkel', 'Статья: как подключить выключатель и розетку Werkel'),
+    'termo': ('/kak-vybrat-termoregulyator-dlya-teplogo-pola', 'Статья: как выбрать и подключить терморегулятор тёплого пола'),
+    'ramka': ('/kak-vybrat-ramku-werkel', 'Статья: как выбрать рамку и собрать блок'),
+    'razobrat': ('/kak-razobrat-rozetku-werkel', 'Статья: как разобрать розетку и выключатель Werkel'),
+    'retro': ('/retro-provodka-v-derevyannom-dome', 'Статья: ретро-проводка в деревянном доме'),
+    'vysota': ('/vysota-ustanovki-rozetok', 'Статья: высота установки розеток и выключателей'),
+    'brand': ('/werkel-chej-brend', 'Статья: Werkel — чей бренд, где производится, сравнение'),
+    'usb': ('/kak-vybrat-usb-rozetku', 'Статья: как выбрать USB-розетку'),
+    'dimmer': ('/kak-podklyuchit-dimmer', 'Статья: как выбрать и подключить диммер'),
+    'datchik': ('/kak-podklyuchit-datchik-dvizheniya', 'Статья: как подключить датчик движения'),
+    'internet': ('/kak-podklyuchit-internet-rozetku-rj45', 'Статья: как подключить интернет-розетку RJ-45'),
 }
+# Articles are published as ocStore information pages (the blog route returns HTTP 500 on the live site).
+ARTICLES = {v[0] for v in BLOG.values()}
+
 INFO_PAGES = {
     'instr': ('/rukovodstvo_po_ehkspluatacii', 'Инструкции по эксплуатации'),
     'obzor_podsv': ('/obzor_vyklyuchatelya_s_podsvetkoj_werkel', 'Обзор: выключатель с подсветкой'),
@@ -372,7 +375,9 @@ def sku_map(audit_path):
         if d.get('kind', d.get('page_type')) != 'product' and not d.get('sku'):
             continue
         path = d['url'].replace(B, '')
-        for code in re.findall(r'\b[wa]\d{6,7}\b', ' '.join([d.get('sku', ''), d.get('model', ''), d.get('h1', '')]).lower()):
+        h1 = d.get('h1') or ''
+        h1 = ' '.join(h1) if isinstance(h1, list) else h1  # extract.py stores every <h1> of the page
+        for code in re.findall(r'\b[wa]\d{6,7}\b', ' '.join([d.get('sku') or '', d.get('model') or '', h1]).lower()):
             m.setdefault(code, path)
     return m
 
@@ -449,7 +454,7 @@ def build(audit_path=None):
         if not branded and kind == 'brand':
             rejected.append((k, c, 'нецелевой общий запрос'))
             continue
-        if not path.startswith('/blog/') and path not in PAGES:
+        if path not in ARTICLES and path not in PAGES:
             rejected.append((k, c, 'целевая страница отсутствует: ' + path))
             continue
         chosen.append(dict(keyword=k, freq=c, cluster=cluster, url=path, kind=kind, branded=branded))
@@ -505,7 +510,7 @@ def main():
         for r in rows:
             ex = exact.get(exact_query(r['keyword']), '')
             w.writerow([r['keyword'], r['freq'], ex, tier(r['freq']), r['cluster'], intent_of(r['keyword'], r['kind']),
-                        B + r['url'], 'новая статья блога' if r['url'].startswith('/blog/') else 'существует'])
+                        B + r['url'], 'новая статья (информационная страница)' if r['url'] in ARTICLES else 'существует'])
     with open(os.path.join(REPO, 'data', 'keywords_rejected.csv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f)
         w.writerow(['phrase', 'frequency', 'reason'])

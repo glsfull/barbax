@@ -31,13 +31,13 @@ class RuleTest(unittest.TestCase):
 
     def test_informational_queries_go_to_articles(self):
         self.assertEqual(self.target('как подключить проходной выключатель'),
-                         '/blog/kak-podklyuchit-prohodnoj-vyklyuchatel')
-        self.assertEqual(self.target('werkel чей бренд'), '/blog/werkel-chej-brend')
+                         '/kak-podklyuchit-prohodnoj-vyklyuchatel')
+        self.assertEqual(self.target('werkel чей бренд'), '/werkel-chej-brend')
 
     def test_brand_article_requires_brand(self):
         # generic comparisons must not land on the article about the Werkel brand
-        self.assertNotEqual(self.target('узо или дифавтомат'), '/blog/werkel-chej-brend')
-        self.assertNotEqual(self.target('какой удлинитель лучше'), '/blog/werkel-chej-brend')
+        self.assertNotEqual(self.target('узо или дифавтомат'), '/werkel-chej-brend')
+        self.assertNotEqual(self.target('какой удлинитель лучше'), '/werkel-chej-brend')
 
     def test_wireless_is_not_cable(self):
         self.assertNotEqual(self.target('беспроводной выключатель света'), '/kabel_retro')
