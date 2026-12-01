@@ -115,6 +115,16 @@ class Quality(unittest.TestCase):
         self.assertEqual([t for t, n in c.items() if n > 1], [])
         self.assertEqual([r['url'] for r in rows if not r['h1'].strip()], [])
 
+    def test_titles_fit_page_intent(self):
+        # length padding must not add shopping words to non-commercial pages or repeat the shop name
+        # (checked on pages_seo.csv: fit.fit_title pads short titles there)
+        with open(os.path.join(ROOT, 'pages_seo.csv'), encoding='utf-8') as f:
+            rows = list(csv.DictReader(f))
+        bad = [(r['url'], r['title']) for r in rows
+               if (r['page_type'] in ('info', 'article') and re.search(r'купить|с доставкой по России — Barbax', r['title']))
+               or r['title'].count('Barbax') > 1]
+        self.assertEqual(bad, [])
+
     def test_descriptions_unique(self):
         c = collections.Counter(p['desc'] for p in P if p.get('desc') and p['desc'] != '—')
         self.assertEqual([t for t, n in c.items() if n > 1], [])

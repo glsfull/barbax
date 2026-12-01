@@ -606,7 +606,7 @@ P[AV + '/klemmniki'] = dict(
 # ---------------------------------------------------------------- information pages
 INFO = {}
 INFO['/o_kompanii_internet-magazin_barbax_produkcii_verkel'] = dict(
-    title='О магазине Barbax — интернет-магазин продукции Werkel',
+    title='О магазине Barbax — интернет-магазин розеток и выключателей Werkel',
     desc='Barbax — интернет-магазин электроустановочных изделий Werkel: розетки, выключатели, рамки, терморегуляторы. '
          'Реквизиты, контакты, гарантии, доставка по России.',
     h1='О магазине Barbax',
@@ -631,7 +631,7 @@ INFO['/o_kompanii_internet-magazin_barbax_produkcii_verkel'] = dict(
     faq=[], links=[('Оплата и доставка', '/oplata_i_dostavka'), ('Контакты', '/contacts'), ('Каталог', '/rozetki_i_vyklyuchateli')],
 )
 INFO['/oplata_i_dostavka'] = dict(
-    title='Оплата и доставка — Barbax, доставка Werkel по всей России',
+    title='Оплата и доставка: курьер по Москве, доставка по всей России | Barbax',
     desc='Доставка по Москве от 390 ₽, бесплатно от 5 000 ₽ в пределах МКАД; в регионы бесплатно от 15 000 ₽. Самовывоз. '
          'Оплата картой, наличными, электронными деньгами.',
     h1='Оплата и доставка',
@@ -661,7 +661,7 @@ INFO['/oplata_i_dostavka'] = dict(
     links=[('Контакты', '/contacts'), ('О магазине', '/o_kompanii_internet-magazin_barbax_produkcii_verkel')],
 )
 INFO['/contacts'] = dict(
-    title='Контакты интернет-магазина Barbax — телефон, адрес',
+    title='Контакты магазина Barbax: телефон, email, адрес самовывоза в Москве',
     desc='Контакты Barbax: +7 (495) 532-30-66, Info@barbax.ru, Москва, ул. Люблинская, 141. Консультации по подбору '
          'розеток и выключателей Werkel.',
     h1='Контакты',
@@ -729,7 +729,7 @@ INFO['/obzor_sensornogo_vyklyuchatelya_s_podsvetkoj_werkel'] = dict(
     faq=[], links=[('Сенсорные выключатели', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/sensornyj_vyklyuchatel_werkel')],
 )
 INFO['/politika_konfidencialnosti'] = dict(
-    title='Политика конфиденциальности — Barbax',
+    title='Политика конфиденциальности интернет-магазина Barbax — barbax.ru',
     desc='Политика обработки персональных данных интернет-магазина Barbax в соответствии с 152-ФЗ.',
     h1='Политика конфиденциальности',
     text='[Переписать: текущий текст упоминает продажу программного обеспечения, что не соответствует деятельности '
@@ -738,7 +738,7 @@ INFO['/politika_konfidencialnosti'] = dict(
     faq=[], links=[],
 )
 INFO['/politika_bezopasnosti'] = dict(
-    title='Политика безопасности платежей — Barbax',
+    title='Политика безопасности платежей картой онлайн — интернет-магазин Barbax',
     desc='Как защищены платежи банковскими картами в интернет-магазине Barbax.',
     h1='Политика безопасности',
     text='[Заменить шаблонный e-mail-заглушку на Info@barbax.ru, указать платёжного провайдера и протокол защиты, '
