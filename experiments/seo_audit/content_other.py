@@ -52,7 +52,7 @@ P['/termoregulyatory_werkel'] = dict(
            ('Программируемые', '/termoregulyatory_werkel/programmiruemye_termoregulyatory'),
            ('Сенсорные', '/termoregulyatory_werkel/termoregulyator-senser'),
            ('Умные Wi-Fi', '/termoregulyatory_werkel/umnye_termoregulyatory_werkel'),
-           ('Статья: как выбрать терморегулятор', '/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola'),
+           ('Статья: как выбрать терморегулятор', '/kak-vybrat-termoregulyator-dlya-teplogo-pola'),
            ('Рамки Werkel', '/ramki_werkel')],
     quick=['Механические', 'Программируемые', 'Сенсорные', 'Умные'],
 )
@@ -182,7 +182,7 @@ P['/termoregulyatory_werkel/umnye_termoregulyatory_werkel'] = dict(
     faq=[('Будет ли работать терморегулятор без интернета?', 'Да, локальное управление с панели и сохранённая программа работают и без подключения к сети.'),
          ('Какая частота Wi-Fi нужна?', 'Как правило, 2,4 ГГц; точные требования указаны в инструкции модели.')],
     links=[('Сенсорные терморегуляторы', '/termoregulyatory_werkel/termoregulyator-senser'),
-           ('Все терморегуляторы', '/termoregulyatory_werkel'), ('Статья: как выбрать терморегулятор', '/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola')],
+           ('Все терморегуляторы', '/termoregulyatory_werkel'), ('Статья: как выбрать терморегулятор', '/kak-vybrat-termoregulyator-dlya-teplogo-pola')],
 )
 
 # ---------------------------------------------------------------- surface mounting / retro
@@ -219,7 +219,7 @@ P[NK] = dict(
     links=[('Ретро-розетки', NK + '/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro'),
            ('Ретро-выключатели', NK + '/vyklyuchateli_nakladnogo_montazha_werkel/vyklyuchatel_retro_werkel'),
            ('Кабель в стиле ретро', '/kabel_retro'), ('Аксессуары', NK + '/aksessuary_dlya_nakladnogo_montazha'),
-           ('Статья: ретро-проводка в деревянном доме', '/blog/retro-provodka-v-derevyannom-dome')],
+           ('Статья: ретро-проводка в деревянном доме', '/retro-provodka-v-derevyannom-dome')],
     quick=['Ретро-розетки', 'Ретро-выключатели', 'Кабель', 'Аксессуары'],
 )
 
@@ -380,7 +380,7 @@ P['/kabel_retro'] = dict(
          ('Какое сечение нужно для розеток?', '2,5 мм², трёхжильный — если розетка с заземлением.'),
          ('Можно ли прокладывать ретро-кабель в бане?', 'В предбаннике и комнате отдыха — да, с соблюдением правил; в парилке открытая проводка не допускается.')],
     links=[('Изоляторы и аксессуары', NK + '/aksessuary_dlya_nakladnogo_montazha'), ('Ретро-розетки', NK + '/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro'),
-           ('Винтажная коллекция', '/vintage-werkel'), ('Статья: ретро-проводка в деревянном доме', '/blog/retro-provodka-v-derevyannom-dome')],
+           ('Винтажная коллекция', '/vintage-werkel'), ('Статья: ретро-проводка в деревянном доме', '/retro-provodka-v-derevyannom-dome')],
 )
 
 P['/vintage-werkel'] = dict(

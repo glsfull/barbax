@@ -92,6 +92,6 @@
 | Данные | Файл | Что из них следует |
 |---|---|---|
 | Обход 1297 адресов сайта | `data/pages_audit.csv`, `experiments/seo_audit/audit_stats.py` | Таблицы `SEO_AUDIT.md`: дубли, длины мета, canonical, H1, 404/500 |
-| Ответы API Вордстата (1717 вызовов) | `data/wordstat_raw.jsonl` | `keywords_core.csv` (1146 ключей), `data/keywords_rejected.csv` (13 928 отброшенных фраз с причиной) |
+| Ответы API Вордстата (1729 вызовов) | `data/wordstat_raw.jsonl` | `keywords_core.csv` (1153 ключа), `data/keywords_rejected.csv` (13 921 отброшенная фраза с причиной) |
 | Лабораторный замер скорости | `experiments/logs/cwv_lab_2026-12-01.md` | LCP и CLS в «зелёной» зоне; у 8–11 картинок на странице нет `width/height` |
 | Проверки качества текстов | `experiments/seo_audit/test_quality.py` | Длины, уникальность, плотность — `SEO_REPORT_FINAL.md` |

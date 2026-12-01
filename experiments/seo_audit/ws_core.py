@@ -135,13 +135,13 @@ def rule(phrase):
             info = False  # "werkel отзывы" — commercial investigation, handled by product rules below
         elif has(BRAND) and has(r'чей|чья|чье|чьи|страна|производ|что за|\bкто\b|аналог|сравнен|\bили\b|лучше|отзыв'):
             return BLOG['brand'][1], BLOG['brand'][0], 'info'
-        elif has(r'инструкц') and not has(r'терморег|регулятор|теплого|пол[ау]?\b'):
+        elif has(r'инструкц') and not has(r'терморег|(?<!свето)регулятор|теплого|пол[ау]?\b'):
             return INFO_PAGES['instr'][1], INFO_PAGES['instr'][0], 'info'
         elif has(r'разобрать|разбор|снять|вытащ|отсоедин|открыва|снимается'):
             return BLOG['razobrat'][1], BLOG['razobrat'][0], 'info'
         elif has(r'высот|расстояни'):
             return BLOG['vysota'][1], BLOG['vysota'][0], 'info'
-        elif has(r'терморег|регулятор|теплого|теплый|термостат|датчик пола|датчик теплого'):
+        elif has(r'терморег|(?<!свето)регулятор|теплого|теплый|термостат|датчик пола|датчик теплого'):
             return BLOG['termo'][1], BLOG['termo'][0], 'info'
         elif has(r'диммер|димер|светорегулятор'):
             return BLOG['dimmer'][1], BLOG['dimmer'][0], 'info'
@@ -157,7 +157,7 @@ def rule(phrase):
             return INFO_PAGES['obzor_podsv'][1], INFO_PAGES['obzor_podsv'][0], 'info'
         elif has(r'usb|юсб|type ?c|зарядк'):
             return BLOG['usb'][1], BLOG['usb'][0], 'info'
-        elif has(r'интернет|rj ?45|ethernet|компьютерн|lan\b|витая пара'):
+        elif has(r'интернет(?! ?магазин)|rj ?45|ethernet|компьютерн|lan\b|витая пара'):
             return BLOG['internet'][1], BLOG['internet'][0], 'info'
         elif has(r'ретро|retro|винтаж|vintage|наружн\w* провод|открыт\w* провод|изолятор|витой|вит\w* провод') and not has(r'вит\w* пар'):
             return BLOG['retro'][1], BLOG['retro'][0], 'info'
@@ -179,7 +179,7 @@ def rule(phrase):
         return 'Бренд: навигационные (поиск сайта бренда)', '/', 'nav'
     if has(r'barbax|барбакс'):
         return 'Бренд: навигационные (поиск сайта бренда)', '/', 'nav'
-    if has(r'автомат|узо|дифавтомат|диф ?автомат|реле напряж|клемм|ваго|wago'):
+    if has(r'автомат|узо|дифавтомат|диф ?автомат|реле напряж|клемм|ваго|wago|модульн\w* (оборудован|устройств)'):
         if has(r'узо'):
             return 'УЗО', A + '/ustrojstva_zashchitnogo_otklyucheniya', 'cat'
         if has(r'диф'):
@@ -188,7 +188,7 @@ def rule(phrase):
             return 'Клеммники', A + '/klemmniki', 'cat'
         if has(r'автомат') and not has(r'выключател[ьяи]? (одно|двух|трех|с подсв)|сенсор'):
             return 'Автоматические выключатели', A, 'cat'
-        if has(r'реле напряж'):
+        if has(r'реле напряж|модульн'):
             return 'Автоматические выключатели', A, 'cat'
     if has(r'удлинит|сетевой фильтр|колодк'):
         return 'Удлинители', '/udliniteli-werkel', 'cat'
@@ -196,7 +196,7 @@ def rule(phrase):
            r'^' + BRAND + r' подсветка$|подсветка встраиваем|встраиваем\w* подсветк|подсветка для'):
         if not has(r'выключ|клавиш|розетк|блок'):
             return 'LED-подсветка', '/led_podsvetka', 'cat'
-    if has(r'терморег|регулятор (тепл|пол)|регулятор ' + BRAND + r'|' + BRAND + r' регулятор|теплый пол|теплого пол|'
+    if has(r'терморег|(?<!свето)регулятор (тепл|пол)|(?<!свето)регулятор ' + BRAND + r'|' + BRAND + r' регулятор|теплый пол|теплого пол|'
            r'термостат|датчик (тепл|пол)|теплым пол|для пола'):
         if has(r'механич|электромех'):
             return 'Механические терморегуляторы', T + '/termoregulyatory_werkel_mekhanicheskie', 'cat'
@@ -254,6 +254,8 @@ def rule(phrase):
             return 'Серия ' + _name, base, 'cat'
         if has(rx) and not slug:
             return None  # Slab has no own page on the site -> rejected
+    if has(r'runda|рунда') or has(r'^(рамк|рамоч)|(рамк|рамоч)\w* (для|под|на) '):
+        return 'Рамки (общий)', F, 'cat'
     # ---- switch types
     sw = has(r'выключ|переключ|клавиш|кнопк|звон(о)?к|блок\w* (led )?подсветк')
     if has(r'перекрест'):
@@ -270,19 +272,19 @@ def rule(phrase):
         return 'Выключатели с подсветкой', V + '/vyklyuchateli_s_podsvetkoj', 'cat'
     if sw and has(r'двухклавиш|двух клавиш|2 ?х? ?клавиш|2кл|двойн|выключател\w* 2\b|переключатель 2|' + BRAND + r' выключатель 2'):
         return 'Двухклавишные выключатели', V + '/dvuhklavishnye_vyklyuchateli_werkel', 'cat'
-    if sw and has(r'трехклавиш|трех клавиш|3 ?х? ?клавиш|тройн|выключател\w* 3\b|\b3 ' + BRAND):
+    if sw and has(r'три выключател|трехклавиш|трех клавиш|3 ?х? ?клавиш|тройн|выключател\w* 3\b|\b3 ' + BRAND):
         return 'Трехклавишные выключатели', V + '/tryohklavishnyj_vyklyuchatel_werkel', 'cat'
     if sw and has(r'одноклавиш|одно клавиш|1 клавиш|одинарн|выключател\w* 1\b'):
         return 'Одноклавишные выключатели', V + '/odnoklavishnye_vyklyuchateli_werkel', 'cat'
     if has(r'накладк|лицев\w* панел'):
         return 'Накладки и клавиши', R + '/nakladki_i_klavishi_werkel', 'cat'
-    if has(r'клавиш|кнопк|звон(о)?к'):
+    if has(r'клавиш|кнопк|звон(о)?к') and not has(r'(^|\s)клавишн\w* (выключ|переключ)'):
         return 'Клавиши и кнопки', V + '/klavishi_i_knopki', 'cat'
     if has(r'розетк') and sw:
         return 'Розетки и выключатели (общий раздел)', R, 'cat'
     if sw:
         return 'Выключатели (общий)', V, 'cat'
-    if has(r'розетк|шторк|заземлен|usb|юсб|rj ?45|ethernet|интернет|hdmi|тв\b|телевиз|ip ?44|влаго|акустич|зарядк|type ?c'):
+    if has(r'розетк|розеточн|шторк|заземлен|usb|юсб|rj ?45|ethernet|интернет(?! ?магазин)|hdmi|тв\b|телевиз|ip ?44|влаго|акустич|зарядк|type ?c'):
         return 'Розетки', R + '/rozetki_werkel', 'cat'
     if has(r'рамк|рамоч|\bпост|frame|стекл'):
         return 'Рамки (общий)', F, 'cat'
@@ -292,6 +294,12 @@ def rule(phrase):
         return 'Розетки и выключатели (общий раздел)', R, 'cat'
     if has(BRAND + r'|купить|магазин|каталог|цен[аы]|стоимост|интернет|доставк|серии|коллекц|отзыв|шоурум|фирм|бренд'):
         if has(BRAND) or has(r'barbax'):
+            if has(r'доставк|оплат'):
+                return 'Оплата и доставка', '/oplata_i_dostavka', 'nav'
+            if has(r'адрес|контакт|телефон'):
+                return 'Контакты', '/contacts', 'nav'
+            if has(r'акци|скидк|распродаж'):
+                return 'Акции', '/specials', 'nav'
             return 'Бренд / главная', '/', 'brand'
     return None
 

@@ -17,7 +17,7 @@
 | `sql/02_categories.sql` | Title/Description/H1 + SEO-текст + FAQ для 134 категорий (разделы, серии, цвета) |
 | `sql/03_products.sql` | Title/Description/H1 + описание + FAQ для 1089 товаров |
 | `sql/04_information.sql` | Мета (и текст для «Оплата и доставка», «О компании») 7 информационных страниц |
-| `sql/05_articles.sql` | 13 статей блога как информационные страницы с ЧПУ `/blog/<slug>` |
+| `sql/05_articles.sql` | 13 статей блога как информационные страницы с ЧПУ в корне сайта `/<slug>` (например, `/kak-podklyuchit-dimmer`) |
 | `sql/06_settings.sql` | Мета главной (`config_meta_title/description`) и мета «Контактов»/«Акций» (`barbax_seo_route_meta`) |
 | `content/home.html` | SEO-блок главной (заменяет HTML-модуль главной с текстом «Интернет-магазин электрики, розеток…») |
 | `upload/robots.txt` | robots.txt с секцией для Яндекса и Clean-param |
