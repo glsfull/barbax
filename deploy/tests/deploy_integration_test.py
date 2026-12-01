@@ -221,6 +221,16 @@ def main(opencart_sql):
         check([html.unescape(x) for x in got] == [prod['title'], prod['description'], prod['h1']], 'product row equals pages_seo.csv')
         check(db.one("SELECT COUNT(*) FROM oc_information_description WHERE information_id > 100000 AND meta_title = 'old'") == '0',
               'information meta updated')
+        arts = [r for r in rows if r['page_type'] == 'article']
+        art_kw = ','.join(q(r['url'].rstrip('/').rsplit('/', 1)[-1]) for r in arts)
+        art_sql = ("SELECT COUNT(DISTINCT i.information_id) FROM oc_seo_url u JOIN oc_information i ON u.query = "
+                   "CONCAT('information_id=', i.information_id) JOIN oc_information_description d ON d.information_id = "
+                   "i.information_id JOIN oc_information_to_store s ON s.information_id = i.information_id WHERE i.status = 1 "
+                   "AND i.noindex = 1 AND u.keyword IN (%s)" % art_kw)
+        if db.one(art_sql) != str(len(arts)):
+            print(db.run("SELECT u.keyword, u.query, u.language_id, i.status, i.noindex FROM oc_seo_url u LEFT JOIN oc_information i "
+                         "ON u.query = CONCAT('information_id=', i.information_id) WHERE u.keyword IN (%s)" % art_kw))
+        check(len(arts) >= 13 and db.one(art_sql) == str(len(arts)), '%d blog articles created (indexable, with SEO URL)' % len(arts))
         rm = db.one("SELECT value FROM oc_setting WHERE `key` = 'barbax_seo_route_meta' AND serialized = 1")
         check('information/contact' in json.loads(rm), 'route meta setting (serialized JSON)')
         mod = json.loads(db.one("SELECT setting FROM oc_module WHERE name = 'home text'"))
@@ -247,6 +257,8 @@ def main(opencart_sql):
               and open(os.path.join(site_dir, '.htaccess')).read().count('# BEGIN barbax_seo') == 1, 'second deploy is idempotent')
         check(db.one("SELECT COUNT(*) FROM oc_seo_url WHERE keyword LIKE 'kak-%'") == db.one(
             "SELECT COUNT(DISTINCT keyword) FROM oc_seo_url WHERE keyword LIKE 'kak-%'"), 'no duplicated SEO URLs')
+        check(db.one(art_sql) == str(len(arts)) and db.one("SELECT COUNT(*) FROM oc_seo_url WHERE keyword IN (%s)" % art_kw)
+              == str(len(arts)), 'articles not duplicated by the second deploy')
 
         # token protection (a copy with a known token)
         token = secrets.token_hex(16)

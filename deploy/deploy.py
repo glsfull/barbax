@@ -104,18 +104,48 @@ def split_sql(sql):
 
 
 def sql_chunks(text, limit=CHUNK):
-    """Chunks of whole statements; the session statements (SET ...) of the file are repeated in every chunk,
-    because each chunk is executed in a new database connection."""
+    """Chunks of whole statements, executed in order. Each chunk runs in a new database connection, so the leading
+    session statements of the file (SET NAMES, SET @lang, ...) are repeated in every chunk. Later SET statements
+    (SET @iid := ... in 05_articles.sql) are NOT moved: such a SET stays in one chunk together with the statements
+    that follow it and use the variable (a chunk boundary is only placed before the next block)."""
+    def is_set(s):
+        return re.match(r'SET\s', s, re.I) is not None
+
+    def starts_block(s):
+        """SET @x := <expression without @x> starts a new block; SET @x := IFNULL(@x, ...) continues the current one."""
+        m = re.match(r'SET\s+(@\w+)\s*:?=(.*)$', s, re.I | re.S)
+        return m is not None and not re.search(re.escape(m.group(1)) + r'(?!\w)', m.group(2))
+
+    def var(s):
+        m = re.match(r'SET\s+(@\w+)', s, re.I)
+        return m.group(1) if m else None
+
     stmts = split_sql(text)
-    head = [s for s in stmts if re.match(r'SET\s', s, re.I)]
-    body = [s for s in stmts if not re.match(r'SET\s', s, re.I)]
+    # the preamble: leading SET NAMES / SET @x where @x is assigned only once in the file (@lang);
+    # a variable assigned again later (@iid, one per article) belongs to its block
+    assigned = {}
+    for s in stmts:
+        if var(s):
+            assigned[var(s)] = assigned.get(var(s), 0) + 1
+    n = 0
+    while n < len(stmts) and is_set(stmts[n]) and assigned.get(var(stmts[n]), 1) == 1:
+        n += 1
+    head, body = stmts[:n], stmts[n:]
+    groups = []
+    for i, s in enumerate(body):
+        # a new group starts at a fresh variable assignment, or anywhere inside plain UPDATE streams
+        if not groups or (starts_block(s) and not is_set(body[i - 1])) or not any(is_set(x) for x in groups[-1]):
+            groups.append([s])
+        else:
+            groups[-1].append(s)
     chunks, cur, size = [], [], 0
-    for s in body:
-        if cur and size + len(s.encode()) > limit:
+    for g in groups:
+        g_size = sum(len(s.encode()) for s in g)
+        if cur and size + g_size > limit:
             chunks.append(cur)
             cur, size = [], 0
-        cur.append(s)
-        size += len(s.encode())
+        cur.extend(g)
+        size += g_size
     if cur:
         chunks.append(cur)
     return [';\n'.join(head + c) + ';\n' for c in chunks]
