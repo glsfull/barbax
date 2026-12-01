@@ -6,7 +6,9 @@
 завершённого бэкапа он ничего не меняет.
 
 > Состояние на 01.12.2026: пакет проверен на копии ocStore 3.0.3.7 + MySQL 5.7 (`tests/`), но на barbax.ru
-> **не применён** — FTP-логин из задачи отвечает `530 Login incorrect`. Подробности — в `SEO_REPORT_FINAL.md`.
+> **не применён** — FTP-логин из задачи отвечает `530 Login incorrect` (проверено и после комментария владельца:
+> данные совпадают со скриншотом, аккаунт, видимо, не создан). Владелец разрешил обойтись без бэкапа, но скрипт
+> всё равно снимает его сам: из бэкапа работает `rollback`. Подробности — в `SEO_REPORT_FINAL.md`.
 
 ## Состав
 
@@ -55,6 +57,32 @@ python3 -I deploy/deploy.py rollback [--db] [--from YYYY-MM-DD]
 
 Бэкап исключает `image/cache` и `system/storage/cache` (пересоздаются автоматически); `--include-cache` —
 сохранить и их. Папка `backup/` в `.gitignore`: дампы с данными покупателей в репозиторий не попадают.
+
+### Запуск владельцем со своего компьютера
+
+Если сервер, где запускается агент, не может подключиться к Beget, пакет можно применить с любого компьютера,
+с которого открываются barbax.ru и FTP Beget. Нужен только Python 3.8+: скрипт использует лишь стандартную
+библиотеку, PHP и MySQL на компьютере не нужны.
+
+1. Скачать репозиторий: GitHub → **Code → Download ZIP** и распаковать архив. Нужна вся папка, потому что `verify`
+   читает `pages_seo.csv` из корня.
+2. В панели Beget → FTP проверить, что аккаунт для `/barbax.ru/public_html/` создан (кнопка «Добавить» нажата) и
+   пароль известен.
+3. Выполнить из корня распакованной папки:
+
+   Windows (PowerShell):
+   ```powershell
+   $env:BARBAX_FTP_HOST="dmzacksc.beget.tech"; $env:BARBAX_FTP_USER="<логин FTP>"; $env:BARBAX_FTP_PASS="<пароль FTP>"
+   py -3 -I deploy/deploy.py check
+   py -3 -I deploy/deploy.py deploy
+   ```
+   macOS / Linux:
+   ```bash
+   export BARBAX_FTP_HOST=dmzacksc.beget.tech BARBAX_FTP_USER='<логин FTP>' BARBAX_FTP_PASS='<пароль FTP>'
+   python3 -I deploy/deploy.py check && python3 -I deploy/deploy.py deploy
+   ```
+4. `deploy` сам снимает бэкап в `backup/YYYY-MM-DD/`, вносит изменения и в конце запускает `verify`. Если что-то
+   пошло не так: `deploy.py rollback --db`. Вывод скрипта паролей не содержит, его можно приложить к задаче целиком.
 
 ## Перед внедрением
 
