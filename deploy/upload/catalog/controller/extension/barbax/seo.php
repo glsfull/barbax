@@ -4,6 +4,9 @@
  *
  * Registered in oc_event by deploy/sql/01_events.sql:
  *   catalog/view/common/header/before              -> extension/barbax/seo/header
+ *   catalog/view/common/header/after               -> extension/barbax/seo/headerAfter
+ *   catalog/view/information/contact/before        -> extension/barbax/seo/headingBefore
+ *   catalog/view/product/special/before            -> extension/barbax/seo/headingBefore
  *   catalog/view/product/category/before           -> extension/barbax/seo/categoryBefore
  *   catalog/view/common/home/after                 -> extension/barbax/seo/home
  *   catalog/view/product/category/after            -> extension/barbax/seo/category
@@ -15,7 +18,9 @@
  *   - canonical: self-canonical on categories, brands, specials and information pages, including ?page=N
  *     (the theme prints no canonical there); sort/limit/filter variants point to the clean URL;
  *   - pagination: " — страница N" in <title>/description and the SEO text only on the first page;
- *   - noindex,follow on internal search results;
+ *   - noindex,follow on internal search results, compare and the one-brand manufacturer list;
+ *   - Title/Description/H1 for pages without their own meta fields (contacts, specials) from the setting
+ *     barbax_seo_route_meta (oc_setting, serialized JSON {"route": {"title":…, "description":…, "h1":…}});
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
  *     Product/Offer/BreadcrumbList are already printed by the Unishop2 theme and are not duplicated.
@@ -47,7 +52,13 @@ class ControllerExtensionBarbaxSeo extends Controller {
 
 	/** Canonical URL of the current page or '' when the page is left untouched (products keep the theme value). */
 	private function canonical() {
-		$route = isset($this->request->get['route']) ? (string)$this->request->get['route'] : 'common/home';
+		$route = $this->route();
+		foreach (array_keys($this->request->get) as $key) {
+			// OCFilter / filter pages are noindex and keep their own tags
+			if (preg_match('/^(filter|ocf|ocfilter)/', $key)) {
+				return '';
+			}
+		}
 		$page = $this->page();
 		$suffix = $page > 1 ? '&page=' . $page : '';
 
@@ -78,8 +89,29 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		return '';
 	}
 
+	private function route() {
+		return isset($this->request->get['route']) ? (string)$this->request->get['route'] : 'common/home';
+	}
+
+	/** Meta for the current route from the barbax_seo_route_meta setting (values are stored HTML-escaped). */
+	private function routeMeta($field) {
+		$meta = $this->config->get('barbax_seo_route_meta');
+		if (is_string($meta)) {
+			$meta = json_decode($meta, true);
+		}
+		$route = $this->route();
+		return is_array($meta) && isset($meta[$route][$field]) && $meta[$route][$field] !== '' ? (string)$meta[$route][$field] : '';
+	}
+
 	/** view/common/header/before */
 	public function header(&$route, &$data) {
+		if ($this->routeMeta('title') !== '') {
+			$data['title'] = $this->routeMeta('title');
+		}
+		if ($this->routeMeta('description') !== '') {
+			$data['description'] = $this->routeMeta('description');
+		}
+
 		$canonical = $this->canonical();
 		if ($canonical !== '') {
 			$links = array();
@@ -101,8 +133,7 @@ class ControllerExtensionBarbaxSeo extends Controller {
 			}
 		}
 
-		$route_now = isset($this->request->get['route']) ? (string)$this->request->get['route'] : '';
-		if (in_array($route_now, array('product/search', 'product/compare'), true)) {
+		if (in_array($this->route(), array('product/search', 'product/compare', 'product/manufacturer'), true)) {
 			$data['barbax_robots'] = 'noindex, follow';
 		}
 		return null;
@@ -112,6 +143,14 @@ class ControllerExtensionBarbaxSeo extends Controller {
 	public function headerAfter(&$route, &$data, &$output) {
 		if (!empty($data['barbax_robots']) && stripos($output, 'name="robots"') === false) {
 			$output = $this->inject($output, '<meta name="robots" content="' . $data['barbax_robots'] . '" />');
+		}
+		return null;
+	}
+
+	/** view/information/contact/before, view/product/special/before: H1 from barbax_seo_route_meta. */
+	public function headingBefore(&$route, &$data) {
+		if ($this->routeMeta('h1') !== '') {
+			$data['heading_title'] = $this->routeMeta('h1');
 		}
 		return null;
 	}

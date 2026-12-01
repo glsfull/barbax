@@ -107,5 +107,23 @@ $data = array('description' => '<div class="seo-faq"><h3>Q</h3><p>A &lt;/script&
 $c->product($route, $data, $out);
 check(substr_count($out, '</script>') === 1 && strpos($out, 'abc<script') === 0, 'no tag leaks into JSON, appended');
 
+// route meta for contacts (title/description/H1), noindex on the manufacturer list, filters keep their tags
+$reg['config']->v['barbax_seo_route_meta'] = array('information/contact' => array('title' => 'Контакты Barbax', 'description' => 'Адрес', 'h1' => 'Контакты'));
+$req->get = array('route' => 'information/contact');
+$data = array('title' => 'Связаться с нами', 'description' => '', 'links' => array());
+$c->header($route, $data);
+check($data['title'] === 'Контакты Barbax' && $data['description'] === 'Адрес' && $data['links'][0]['href'] === 'https://barbax.ru/contacts', 'contact route meta');
+$view = array('heading_title' => 'Связаться с нами');
+$c->headingBefore($route, $view);
+check($view['heading_title'] === 'Контакты', 'contact h1');
+$req->get = array('route' => 'product/manufacturer');
+$data = array('title' => 'Производители', 'links' => array());
+$c->header($route, $data);
+check($data['barbax_robots'] === 'noindex, follow', 'manufacturer list noindex');
+$req->get = array('route' => 'product/category', 'path' => '59', 'filter_ocfilter' => 'm:1');
+$data = array('title' => 'Фильтр', 'links' => array(array('href' => 'x', 'rel' => 'canonical')));
+$c->header($route, $data);
+check($data['links'][0]['href'] === 'x', 'filter page keeps its own canonical');
+
 echo $fail ? "$fail check(s) failed\n" : "all checks passed\n";
 exit($fail ? 1 : 0);
