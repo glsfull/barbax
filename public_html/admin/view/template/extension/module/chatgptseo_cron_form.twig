@@ -1,0 +1,350 @@
+{{ header }}{{ column_left }} 
+<div id="content">
+  <!-- ========== HEADER ========== -->
+  <div class="page-header">
+    <div class="container-fluid">
+      <!-- USER TOOLS -->
+      <div class="pull-right">
+        <button type="button" class="btn btn-default" onClick="location.href = location.href.replace('/add' , '/cron').replace('/edit' , '/cron');" title="Back page"><i
+                  class="fa fa-arrow-left"></i>
+        </button>
+      </div>
+      <h1>ChatGPT SEO</h1>
+      <!-- BREADCRUMBS -->
+      <ul class="breadcrumb">
+        {% for bread in breadcrumbs %} 
+        <li><a href="{{ bread['href']}}">{{ bread['text']}}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div><!-- /header -->
+  <!-- ========== CONTENT ========== -->
+  <div class="container-fluid">
+    {% if (error) %} 
+    <div class="alert alert-danger">
+      <i class="fa fa-info-circle"></i>{{ error}}
+    </div>
+    {% elseif (success) %} 
+    <div class="alert alert alert-success">
+      <i class="fa fa-info-circle"></i>{{ success}}
+    </div>
+    {% endif %}
+    <div class="alert alert alert-success" hidden id="msg">
+      <i class="fa fa-info-circle"></i> 
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ title }} {{ '<b>['~chatgptseo_name~']</b>'}}</h3>
+      </div>
+      <div class="panel-body">
+        <form method="post" enctype="multipart/form-data" id="form" class="form-horizontal">
+			<div class="panel panel-default">
+			  
+			  <div class="row">
+			   <div class="col-sm-12">
+			    <div class="panel-body">
+				  <div id="step1">
+					<div class="form-group">
+					  <label>{{ cron_project_name }}:</label>
+					  <input type="text"  value="{{chatgptseo_name}}" required placeholder="{{ cron_project_name }}" name="chatgptseo_name" class="form-control" />
+					</div>
+					<div class="form-group">
+					  <label>{{ cron_project_type }}:</label>
+					  <select id="chatgpt_seo_cron_type" required name="chatgpt_seo_cron_type" class="form-control">
+						<option value="" disabled {% if not chatgpt_seo_cron_type %} selected {% endif %}>--- {{ cron_project_type }} ---</option>
+						<option {% if chatgpt_seo_cron_type == 'product' %} selected {% endif %} {%if edit and chatgpt_seo_cron_type != 'product' %} disabled {%endif%} value="product">{{ cron_project_product }}</option>
+						<option {% if chatgpt_seo_cron_type == 'category' %} selected {% endif %} {%if edit and chatgpt_seo_cron_type != 'category' %} disabled {%endif%} value="category">{{ cron_project_category }}</option>
+						<option {% if chatgpt_seo_cron_type == 'manufacturer' %} selected {% endif %} {%if edit and chatgpt_seo_cron_type != 'manufacturer' %} disabled {%endif%} value="manufacturer"> {{ cron_project_manufacturer }}</option>
+						<option {% if chatgpt_seo_cron_type == 'review' %} selected {% endif %} {%if edit and chatgpt_seo_cron_type != 'review' %} disabled {%endif%} value="review"> {{ cron_project_review }} </option>
+					  </select>
+					  
+					</div>
+				  </div>
+				  
+				  <div id="step2" class="hide">
+				  
+			
+			{%for key,value in fields %}
+			<div id="{{ key }}" class="hide">
+				<h3>
+				{{ titles[key] }} :
+				{{cron_settings_field }}</h3>
+				
+				{% if key != 'category' %}
+				<div class="alert alert-info" role="alert">
+				  <h4 class="alert-heading">{{ cron_other_variable }}</h4>
+				  {% if key == 'product' %}<p> {attributes} {options} {price} {msn} {isbn} {sku} </p> {% endif %}
+				  {% if key == 'manufacturer' %}<p> {name} </p> {% endif %}
+				  {% if key == 'review' %}<p> {product_name} {product_description} </p> {% endif %}
+				</div>
+				{% endif %}
+				
+				<ul class="nav nav-tabs" id="language">
+                {% for language in languages %}
+					{%if language['status'] and not ( (key == 'review') and (loop.index0 > 0) ) %}
+						<li {% if loop.index0 == 0 %}class="active"{% endif %}><a href="#language{{ language.language_id }}" data-toggle="tab"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /> {{ language.name }}</a></li>
+					{% endif %}
+				{% endfor %}
+				<li style="float:right;"><a href="javascript://" class="btn" data-toggle="tooltip" data-original-title="{{ cron_autofill }}" onclick="autoFill();"><i class="fa fa-pencil"></i></a></li>
+              </ul>		
+			  <div class="tab-content">
+                {% for language in languages %}
+				{%if language['status'] and not ( (key == 'review') and (loop.index0 > 0) ) %}
+                <div class="tab-pane {% if loop.index0 == 0 %}active{% endif %}" id="language{{ language.language_id }}">
+                  
+				  {% for field in value %}
+					  <div class="form-group">
+						<label class="col-sm-2 control-label">{{ field['title'] }}</label>
+						<div class="col-sm-8">
+						  
+						  {% if field['type'] == 'textarea' %}
+							<textarea {% if field['name'] != 'name' and chatgptseo_fill[language.language_id][field.name] != 'no' %} required {%endif%} placeholder="{{ cron_placheholder ~ field['title'] }}" rows="7" class="form-control" name="chatgptseo_fields[{{language.language_id}}][{{field['name']}}]" >{{chatgptseo_fields[language.language_id][field.name]}}</textarea>
+						    <small class="form-text text-muted">
+							{{ cron_variable }} <b>"{{ '{'~field['name']~'}' }}"</b>
+							</small>
+						  {% endif %}
+						  
+						  {% if field['type'] == 'date' %}
+							<input {% if chatgptseo_fill[language.language_id][field.name] != 'no' %} required {%endif%} placeholder="{{ cron_placheholder ~ field['title'] }}" value="{{chatgptseo_fields[language.language_id][field.name]}}" class="form-control" type="date" name="chatgptseo_fields[{{ language.language_id }}][{{field['name']}}]" />
+						  {% endif %}
+						  
+						  {% if field['type'] == 'checkbox' %}
+							<select class="form-control" name="chatgptseo_fields[{{ language.language_id }}][{{field['name']}}]">
+								<option {% if chatgptseo_fields[language.language_id][field.name] == 1 %} selected {% endif %} value="1">{{ cron_yes }} </option>
+								<option {% if chatgptseo_fields[language.language_id][field.name] == 0 %} selected {% endif %} value="0">{{ cron_no }}</option>
+							</select>
+						  {% endif %}
+						  
+						  {% if field['type'] == 'int' %}
+							<input {% if chatgptseo_fill[language.language_id][field.name] != 'no' %} required {%endif%} placeholder="{{ cron_placheholder ~ field['title'] }}" value="{{chatgptseo_fields[language.language_id][field.name]}}" class="form-control" type="number" step="1" min="1" max="5" name="chatgptseo_fields[{{ language.language_id }}][{{field['name']}}]" />
+						  {% endif %}
+						  
+						</div>
+						{% if key != 'review' %}
+						<div class="col-sm-2">
+							<div class="form-group">
+							  <label>{{ cron_fill }}</label>
+							  <select onchange="checkField(this);" name="chatgptseo_fill[{{ language.language_id }}][{{field['name']}}]" class="form-control">
+								<option {%if chatgptseo_fill[language.language_id][field.name] == 'no' %} selected {% endif %} value="no">{{ cron_no }}</option>
+								<option {% if( ((field['name'] != 'name') and (not chatgptseo_fill[language.language_id][field.name]) ) or (chatgptseo_fill[language.language_id][field.name] == 'yes')  ) %} selected {% endif %} value="yes">{{ cron_yes }}</option>
+								<option {%if chatgptseo_fill[language.language_id][field.name] == 'ifempty' %} selected {% endif %} value="ifempty">{{ cron_ifempty }}</option>
+							  </select>
+							</div>
+							
+							<div class="form-group">
+							  <label>{{ cron_position }}</label>
+							  <select name="chatgptseo_position[{{ language.language_id }}][{{field['name']}}]" class="form-control">
+								<option  value="replace" {%if chatgptseo_position[language.language_id][field.name] == 'replace' %} selected {% endif %}>{{ cron_replace }}</option>
+								<option value="concat" {%if chatgptseo_position[language.language_id][field.name] == 'concat' %} selected {% endif %}>{{ cron_concat }}</option>
+								<option value="concatb" {%if chatgptseo_position[language.language_id][field.name] == 'concatb' %} selected {% endif %}>{{ cron_concatb }}</option>
+							  </select>
+							</div>
+							
+							<div class="form-group">
+							  <label>{{ cron_strip_quotes }}</label>
+							  <select name="chatgptseo_quotes[{{ language.language_id }}][{{field['name']}}]" class="form-control">
+								<option  value="0" {%if chatgptseo_quotes[language.language_id][field.name] == '0' %} selected {% endif %}>{{ cron_no }}</option>
+								<option value="1" {%if chatgptseo_quotes[language.language_id][field.name] == '1' %} selected {% endif %}>{{ cron_yes }}</option>
+							  </select>
+							</div>
+							
+							
+						</div>
+						{% endif %}
+					  </div>
+                  {% endfor %}
+                </div>
+				  {% endif %}
+                {% endfor %}
+              </div>
+						
+			</div>
+			{% endfor %}  
+				  </div>
+				  <div class="hide" id="step3" >
+					{% for key,value in fields%}
+					<div id="filter_{{key}}" class="hide">
+						
+						<h3>{{ cron_filters }}</h3>
+						<div class="form-group">
+							<label>{{ cron_filter_limit }}:</label>
+							<input placeholder="{{ cron_filter_limit }}" type="number" min="0" step="1" value="{%if not chatgptseo_limit%}0{%else%}{{chatgptseo_limit}}{%endif%}" class="form-control" name="chatgptseo_limit" />
+							<small class="form-text text-muted">
+								{{ cron_filter_description }}
+							</small>
+						</div>
+						{% if key == 'product' or key == 'review' %}
+							<div class="form-group">
+								<label>{{ cron_filter_category }}:</label>
+								<select name="chatgptseo_filter_category" class="form-control">
+									<option {%if chatgptseo_filter_category == 0%} selected {% endif %} value="0">{{ cron_all }} </option>
+									{%for category in categories %}
+										<option value="{{ category.category_id}}" {%if chatgptseo_filter_category == category.category_id %} selected {% endif %} >{{ category.name }} </option>
+									{%endfor%}
+								</select>
+							</div>
+						{% endif %}
+						
+						{% if key != 'review' %}
+						<div class="form-group">
+								<label>{{ cron_almost_processed }}:</label>
+								<select name="chatgptseo_filter_skip" class="form-control">
+									<option {%if chatgptseo_filter_skip == 'over'%} selected {% endif %} value="0">{{ cron_overrite }} </option>
+									<option {%if chatgptseo_filter_skip == 'skip'%} selected {% endif %} value="1">{{ cron_skip }} </option>
+								</select>
+						</div>
+						{% endif %}
+						
+					</div>
+					{% endfor %}
+					
+				  
+				  </div>
+				  <div class="hide" id="step4">
+					  <h1>{{ cron_preview }}</h1>
+					  {{ cron_preview_empty }}
+				  </div>
+				  
+				  <div class="hide" id="step5">
+					<h1>{{cron_task_gear}}</h1>
+					
+					<div class="alert alert-primary" role="alert">
+					  <p>{{ cron_warning_edit }}</p>
+					</div>
+					
+					<div class="form-group">
+							<label>{{ cron_freeze }}:</label>
+							<input placeholder="{{ cron_task_freeze }}" type="number" min="0" step="1" value="{%if not chatgptseo_task_freeze%}3500{%else%}{{chatgptseo_task_freeze}}{%endif%}" class="form-control" name="chatgptseo_task_freeze" />
+					</div>
+					
+					<div class="form-group">
+							<label>{{ cron_itemsperiteration }}:</label>
+							<input placeholder="{{ cron_itemsperiteration }}" type="number" min="1" step="1" max="5" value="{%if not chatgptseo_task_itemperiter%}1{%else%}{{chatgptseo_task_itemperiter}}{%endif%}" class="form-control" name="chatgptseo_task_itemperiter" />
+							<small class="form-text text-muted">
+								{{ cron_itemsperiteration_description }}
+							</small>
+					</div>
+					
+					<div class="form-group">
+							<label>{{ cron_status }}:</label>
+							<select name="chatgptseo_task_status" class="form-control">
+									<option {%if chatgptseo_task_status == '1'%} selected {% endif %} value="1">{{ cron_enabled }} </option>
+									<option {%if chatgptseo_task_status == '0'%} selected {% endif %} value="0">{{ cron_disabled }} </option>
+							</select>
+					</div>
+					
+					{% if key != 'review' %}
+					<div class="form-group">
+							<label>{{ cron_task_lang }}:</label>
+							<select name="chatgptseo_task_lang" class="form-control">
+									<option {%if chatgptseo_task_lang == 0 %} selected {% endif %} value="0">{{ cron_all }} </option>
+									{% for language in languages %}
+										{% if(language['status']) %}<option {%if chatgptseo_task_lang == language.language_id %} selected {% endif %} value="{{ language.language_id }}">{{ language.name }} </option> {% endif %}
+									{% endfor %}
+							</select>
+					</div>
+					{% endif %}
+					
+					
+					
+					
+				  </div>
+				  
+				  <button onclick="step.next();return false;" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ cron_next }}</button>
+				  </div>
+				  
+			  </div>
+			  
+			  </div>
+			</div>
+        </form>
+      </div>
+    </div>
+	
+	<script>
+	
+	const changeType = (e) => {
+	
+		console.log(e);
+	
+	}
+	
+	function Navigator() {
+		this.step = 1;
+	}
+	
+	Navigator.prototype.next = function () {
+		
+		if(!this.checkform()){
+			
+			bootbox.alert('{{ cron_fields_error }}');
+			return false;
+		}
+		if(this.step == 1 ){
+			const type = $('#chatgpt_seo_cron_type').val();
+			$('#' + type).removeClass("hide");
+			$('#' + type).parent().find('.hide').remove();
+		}
+		
+		if(this.step == 1+1 ){
+			const type = $('#chatgpt_seo_cron_type').val();
+			$('#filter_' + type).removeClass("hide");
+			$('#filter_' + type).parent().find('.hide').remove();
+		}
+		
+		if(this.step == $("#form .panel-body").children().length - 1 ){
+			$('#form').submit();
+			return false;
+		}
+		
+		$('#step' + this.step).addClass('hide');
+		this.step++;
+		$('#step' + this.step).removeClass('hide');
+		
+		
+		
+	}
+	
+	Navigator.prototype.prev = function () {
+		if(this.step == 1) return ;
+		$('#step' + this.step).addClass('hide');
+		this.step--;
+		$('#step' + this.step).removeClass('hide');
+	}
+	
+	Navigator.prototype.checkform = function () {
+		
+		const fields = $("#step" + this.step + " > div:not(.hide)" ).find('*[required]');
+		let check = true;
+		
+		fields.each(function() {
+		  if( !this.value ){
+			check = false;
+			return check;
+		  }
+		});
+		
+		return check;
+	
+	}
+	
+	const step = new Navigator();
+	
+	const checkField = (e) => {
+		const field = $(e).parent().parent().prev().find('textarea,input:not("[type=hidden]")');
+		console.log(field)
+		e.value == 'no' ? field.removeAttr('required') : field.attr('required' , 'required');
+	}
+	
+	$('#chatgpt_seo_cron_type').change(changeType);
+	
+	window.onload = () => {loadJsonEditor();loadJson();};
+	
+	</script>
+	<style>
+	.panel-body {padding:5ex;} 
+	</style>
+	
+  </div><!-- /content -->
+</div>
+{{ footer }} 
