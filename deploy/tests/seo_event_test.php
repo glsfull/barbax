@@ -26,6 +26,12 @@ class StubUrl {
 }
 class StubLog { public function write($m) {} }
 class StubRequest { public $get = array(); }
+class StubLoader { public function model($m) {} }
+class StubCatalog {
+	public $rows = array();
+	public function getProduct($id) { return isset($this->rows[$id]) ? $this->rows[$id] : array(); }
+	public function getCategory($id) { return isset($this->rows[$id]) ? $this->rows[$id] : array('name' => 'Розетки', 'meta_title' => 'set', 'meta_description' => 'set'); }
+}
 class StubResponse { public $out = ''; public function getOutput() { return $this->out; } public function setOutput($o) { $this->out = $o; } }
 
 require __DIR__ . '/../upload/catalog/controller/extension/barbax/seo.php';
@@ -38,7 +44,10 @@ function lds($html) {
 }
 
 $req = new StubRequest();
-$reg = array('config' => new StubConfig(), 'url' => new StubUrl(), 'log' => new StubLog(), 'request' => $req, 'response' => new StubResponse());
+$products = new StubCatalog();
+$categories = new StubCatalog();
+$reg = array('config' => new StubConfig(), 'url' => new StubUrl(), 'log' => new StubLog(), 'request' => $req, 'response' => new StubResponse(),
+             'load' => new StubLoader(), 'model_catalog_product' => $products, 'model_catalog_category' => $categories);
 $c = new ControllerExtensionBarbaxSeo($reg);
 $route = 'x';
 
@@ -151,6 +160,33 @@ $data = array('heading_title' => 'Обзор', 'description' => '<img src="x.jpg
 $out = '<html><head></head><body><img src="logo.png"><div><img src="x.jpg"></div></body></html>';
 $c->information($route, $data, $out);
 check(strpos($out, '<img src="logo.png">') !== false && strpos($out, '<img src="x.jpg" alt="Обзор">') !== false, 'alt only inside description');
+
+// meta template for products/categories added later with empty meta_title/meta_description
+$products->rows[7] = array('name' => 'Розетка с USB &quot;Type-C&quot; (белый)', 'model' => 'W1171701', 'meta_title' => '', 'meta_description' => '');
+$products->rows[8] = array('name' => 'Выключатель', 'model' => 'W1', 'meta_title' => 'Свой title', 'meta_description' => '');
+$req->get = array('route' => 'product/product', 'product_id' => '7');
+$data = array('title' => 'Розетка с USB &quot;Type-C&quot; (белый)', 'description' => '', 'links' => array());
+$c->header($route, $data);
+check($data['title'] === 'Розетка с USB &quot;Type-C&quot; (белый) Werkel W1171701 — купить в Barbax', 'product meta template title: ' . $data['title']);
+$d = html_entity_decode($data['description'], ENT_QUOTES, 'UTF-8');
+check(strpos($d, 'артикул W1171701') !== false && mb_strlen($d, 'UTF-8') <= 160 && strpos($d, 'России') !== false, 'product meta template description: ' . $d);
+$req->get = array('route' => 'product/product', 'product_id' => '8');
+$data = array('title' => 'Свой title', 'description' => '', 'links' => array());
+$c->header($route, $data);
+check($data['title'] === 'Свой title' && $data['description'] !== '', 'own meta_title kept, only empty description filled');
+$req->get = array('route' => 'product/category', 'path' => '24_59');
+$data = array('title' => 'Розетки', 'description' => 'desc', 'links' => array());
+$c->header($route, $data);
+check($data['title'] === 'Розетки' && $data['description'] === 'desc', 'category with meta untouched');
+$categories->rows[60] = array('name' => 'Новая серия рамок Werkel Gallant очень длинное название для проверки обрезки', 'meta_title' => '', 'meta_description' => '');
+$req->get = array('route' => 'product/category', 'path' => '24_60');
+$data = array('title' => '', 'description' => '', 'links' => array());
+$c->header($route, $data);
+check(mb_strlen($data['title'], 'UTF-8') <= 70 && substr($data['title'], -9) === ' | Barbax' && strpos($data['title'], 'Werkel Werkel') === false, 'long category title cut: ' . $data['title']);
+foreach (array(array('product', 'Рамка', 'W0011'), array('product', str_repeat('Оченьдлинноеслово', 8), ''), array('category', 'Кабель', '')) as $t) {
+	list($tt, $dd) = ControllerExtensionBarbaxSeo::metaTemplate($t[0], $t[1], $t[2]);
+	check(mb_strlen($tt, 'UTF-8') <= 70 && mb_strlen($dd, 'UTF-8') <= 160 && $tt !== '' && $dd !== '', 'metaTemplate limits: ' . $tt . ' / ' . mb_strlen($dd, 'UTF-8'));
+}
 
 $real = getenv('BARBAX_SITEMAP_SAMPLE');
 if ($real && is_file($real)) {

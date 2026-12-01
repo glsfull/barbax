@@ -22,6 +22,8 @@
  *   - noindex,follow on internal search results, compare and the one-brand manufacturer list;
  *   - Title/Description/H1 for pages without their own meta fields (contacts, specials) from the setting
  *     barbax_seo_route_meta (oc_setting, serialized JSON {"route": {"title":…, "description":…, "h1":…}});
+ *   - meta template: products/categories with an empty meta_title or meta_description (cards added after this
+ *     package) get "{name} Werkel {SKU} — купить в Barbax" and a description of up to 160 characters (metaTemplate()); hand-written meta from the package always wins;
  *   - alt = page H1 for images inside the category/information text that have no alt (4 found by the audit);
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
@@ -111,6 +113,81 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		return is_array($meta) && isset($meta[$route][$field]) && $meta[$route][$field] !== '' ? (string)$meta[$route][$field] : '';
 	}
 
+	/** Cuts $text to $max characters on a word boundary (no trailing punctuation). */
+	public static function cut($text, $max) {
+		$text = trim(preg_replace('/\s+/u', ' ', $text));
+		if (mb_strlen($text, 'UTF-8') <= $max) {
+			return $text;
+		}
+		$text = mb_substr($text, 0, $max + 1, 'UTF-8');
+		$text = preg_replace('/\s+\S*$/u', '', $text);
+		if (mb_strlen($text, 'UTF-8') > $max) {
+			$text = mb_substr($text, 0, $max, 'UTF-8'); // one long word
+		}
+		return rtrim($text, " ,.;:—-");
+	}
+
+	/**
+	 * Meta template for products and categories whose meta_title / meta_description are empty, e.g. cards
+	 * added after the SEO package (deploy/sql/03_products.sql and 02_categories.sql fill all existing ones).
+	 * $name is the plain-text name, $model the SKU (products only). Returns array(title, description).
+	 */
+	public static function metaTemplate($type, $name, $model = '') {
+		$name = trim(preg_replace('/\s+/u', ' ', $name));
+		$werkel = stripos($name, 'werkel') === false ? ' Werkel' : '';
+		if ($type === 'product') {
+			$sku = ($model !== '' && stripos($name, $model) === false) ? ' ' . $model : '';
+			$title = $name . $werkel . $sku . ' — купить в Barbax';
+			if (mb_strlen($title, 'UTF-8') > 70) {
+				$title = self::cut($name . $werkel . $sku, 61) . ' | Barbax';
+			}
+			$desc = $name . $werkel . ($sku !== '' ? ' (артикул' . $sku . ')' : '') . ': цена, наличие, характеристики и фото. '
+				. 'Доставка по всей России, самовывоз в Москве.';
+		} else {
+			$title = $name . $werkel . ' — купить, цены | Barbax';
+			if (mb_strlen($title, 'UTF-8') > 70) {
+				$title = self::cut($name . $werkel, 61) . ' | Barbax';
+			}
+			$desc = $name . $werkel . ' в интернет-магазине Barbax: цены, наличие, характеристики и фото. '
+				. 'Доставка по всей России, самовывоз в Москве.';
+		}
+		return array($title, self::cut($desc, 160));
+	}
+
+	/** Fills empty meta of the current product/category page with metaTemplate() (values HTML-escaped like ocStore). */
+	private function templateMeta(&$data) {
+		$route = $this->route();
+		$row = null;
+		if ($route === 'product/product' && !empty($this->request->get['product_id'])) {
+			$this->load->model('catalog/product');
+			$row = $this->model_catalog_product->getProduct((int)$this->request->get['product_id']);
+			$type = 'product';
+		} elseif ($route === 'product/category' && !empty($this->request->get['path'])) {
+			$parts = explode('_', (string)$this->request->get['path']);
+			$this->load->model('catalog/category');
+			$row = $this->model_catalog_category->getCategory((int)end($parts));
+			$type = 'category';
+		}
+		if (!$row || empty($row['name'])) {
+			return;
+		}
+		$noTitle = trim(isset($row['meta_title']) ? $row['meta_title'] : '') === '';
+		$noDesc = trim(isset($row['meta_description']) ? $row['meta_description'] : '') === '';
+		if (!$noTitle && !$noDesc) {
+			return;
+		}
+		$plain = html_entity_decode($row['name'], ENT_QUOTES, 'UTF-8');
+		$model = $type === 'product' && isset($row['model']) ? html_entity_decode($row['model'], ENT_QUOTES, 'UTF-8') : '';
+		list($title, $desc) = self::metaTemplate($type, $plain, $model);
+		if ($noTitle) {
+			$data['title'] = htmlspecialchars($title, ENT_COMPAT, 'UTF-8');
+		}
+		if ($noDesc) {
+			$data['description'] = htmlspecialchars($desc, ENT_COMPAT, 'UTF-8');
+		}
+		$this->debug('meta template for ' . $route . ': ' . $title);
+	}
+
 	/** view/common/header/before */
 	public function header(&$route, &$data) {
 		if ($this->routeMeta('title') !== '') {
@@ -119,6 +196,7 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		if ($this->routeMeta('description') !== '') {
 			$data['description'] = $this->routeMeta('description');
 		}
+		$this->templateMeta($data);
 
 		$canonical = $this->canonical();
 		if ($canonical !== '') {
