@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+    <name>ChatGPT SEO Modification</name>
+    <id>chatgpt</id>
+    <version>v.2.0</version>
+    <author>d1medrol</author>
+    <link>https://t.me/d1medrol</link>
+    <code>chatgpt</code>
+
+    <file path="admin/controller/common/footer.php">
+        <operation>                 
+            <search><![CDATA[$this->load->language('common/footer')]]></search>
+            <add position="after"><![CDATA[
+            if ($this->user->isLogged()){
+                if (version_compare(VERSION, '3.0.0.0', '>='))
+    		        $data['chatgpt_url'] = 1?$this->url->link('extension/module/chatgptseo/getScript', '&user_token=' . $this->session->data['user_token'], true):0;
+           	    else
+           	        $data['chatgpt_url'] = 1?$this->url->link('extension/module/chatgptseo/getScript', '&token=' . $this->session->data['token'], true):0;
+       	    }
+       	    ]]></add>
+        </operation>
+    </file>
+	
+	<file path="system/engine/action.php">
+        <operation>                 
+            <search><![CDATA[class Action {]]></search>
+            <add position="before"><![CDATA[
+            if (strpos($_SERVER['REQUEST_URI'] , 'chatgptseo') > 0 && is_file(DIR_SYSTEM.'library/chatgptseo/autoload/index.php')) {
+				@ini_set('max_execution_time' , '150');
+				@set_time_limit(150);
+				require_once(DIR_SYSTEM.'library/chatgptseo/autoload/index.php');
+			}
+       	    ]]></add>
+        </operation>
+    </file>
+
+    <file path="admin/view/template/common/footer.twig">
+        <operation>                 
+            <search><![CDATA[<footer]]>  </search>
+            <add position="before"><![CDATA[ {% if chatgpt_url %}
+            <script src="{{ chatgpt_url }}"></script>
+            {%endif%}]]>
+            </add>
+        </operation>
+    </file>
+    
+    <file path="admin/view/template/common/footer.tpl">
+        <operation>                 
+            <search><![CDATA[<footer]]>  </search>
+            <add position="before"><![CDATA[ <?php if (isset($chatgpt_url) && $chatgpt_url) { ?>
+                <script src="<?php echo $chatgpt_url; ?>"></script>
+            <?php } ?>]]>
+            </add>
+        </operation>
+    </file>
+    
+    <file path="admin/controller/common/column_left.php" >
+		<operation>
+			<search><![CDATA[if ($this->user->hasPermission('access', 'catalog/filter')) {]]></search>
+			<add position="before"><![CDATA[if ($this->user->hasPermission('access', 'extension/module/chatgptseo')) {
+				$catalog[] = array(
+					'name'	   => $this->language->get('ChatGPT SEO'),
+					'href'     => (version_compare(VERSION, '3.0.0.0', '>='))?$this->url->link('extension/module/chatgptseo/cron', 'user_token=' . $this->session->data['user_token']):$this->url->link('extension/module/chatgptseo/cron', 'token=' . $this->session->data['token'], true),
+					'children' => array()		
+				);
+			}]]></add>
+		</operation>
+	</file>	
+    
+</modification>
+   
