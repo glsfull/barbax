@@ -743,8 +743,25 @@ title_count = collections.Counter((r.get('title') or '').strip() for r in live.v
 desc_count = collections.Counter((r.get('description') or '').strip() for r in live.values() if r.get('description'))
 
 
+CODE_URLS = collections.defaultdict(list)
+for _pp, _d in prod_info.items():
+    if _d['code']:
+        CODE_URLS[_d['code']].append(_pp)
+
+
 def problems(path, r, kind):
     out = []
+    if kind == 'product' and path in prod_info and len(CODE_URLS.get(prod_info[path]['code'], [])) > 1:
+        code = prod_info[path]['code']
+        others = [x for x in CODE_URLS[code] if x != path]
+        col = lambda x: ((products[x].get('attributes') or {}).get('Цвет изделия') or '').strip().lower()
+        same = [x for x in others if col(x) == col(path)]
+        if same:
+            out.append(f'артикул {code} и цвет совпадают с карточкой {", ".join("https://barbax.ru" + x for x in same)} — '
+                       'сверить: если это один товар, оставить одну карточку, со второй 301; если разные — исправить артикул/название')
+        else:
+            out.append(f'артикул {code} общий для {len(others) + 1} цветов — в Product JSON-LD и YML-фиде дать уникальный sku '
+                       f'(код модели {products[path].get("model") or "—"}), иначе Яндекс Товары может склеить предложения')
     t = (r.get('title') or '').strip()
     ds = (r.get('description') or '').strip()
     h1 = r.get('h1') or []
@@ -1058,9 +1075,11 @@ def product_block(pp):
     avail = 'https://schema.org/InStock' if ('есть' in stock or 'в наличии' in stock) else (
         'https://schema.org/PreOrder' if 'заказ' in stock or 'ожида' in stock else 'https://schema.org/OutOfStock')
     prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': d['h1'],
-            'sku': d['code'] or r.get('model') or '', 'brand': {'@type': 'Brand', 'name': 'Werkel'},
+            'sku': (d['code'] if len(CODE_URLS.get(d['code'], [])) <= 1 else f"{d['code']}-{r.get('model')}") if d['code'] else (r.get('model') or ''), 'mpn': d['code'] or None, 'brand': {'@type': 'Brand', 'name': 'Werkel'},
             'image': r.get('og_image') or '', 'description': trim(d['text'], 300),
             'category': crumb_name(d['parent'])}
+    if not prod['mpn']:
+        del prod['mpn']
     if a.get('Цвет изделия'):
         prod['color'] = a['Цвет изделия'].replace(';', '/')
     if a.get('Материал изделия'):
