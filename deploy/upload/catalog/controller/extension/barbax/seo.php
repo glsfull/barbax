@@ -22,6 +22,7 @@
  *   - noindex,follow on internal search results, compare and the one-brand manufacturer list;
  *   - Title/Description/H1 for pages without their own meta fields (contacts, specials) from the setting
  *     barbax_seo_route_meta (oc_setting, serialized JSON {"route": {"title":…, "description":…, "h1":…}});
+ *   - alt = page H1 for images inside the category/information text that have no alt (4 found by the audit);
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
  *     Product/Offer/BreadcrumbList are already printed by the Unishop2 theme and are not duplicated;
@@ -237,7 +238,7 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		if ($this->page() === 1) {
 			$ld .= $this->faq($data, 'description');
 		}
-		$output = $this->inject($output, $ld);
+		$output = $this->inject($this->altInDescription($data, $output), $ld);
 		return null;
 	}
 
@@ -249,8 +250,39 @@ class ControllerExtensionBarbaxSeo extends Controller {
 
 	/** view/information/information/after */
 	public function information(&$route, &$data, &$output) {
-		$output = $this->inject($output, $this->faq($data, 'description'));
+		$output = $this->inject($this->altInDescription($data, $output), $this->faq($data, 'description'));
 		return null;
+	}
+
+	/**
+	 * Images inside the page text that have no alt (or an empty one) get the page H1 as alt:
+	 * the audit found 4 such images (two review articles, one category). Only the description fragment is
+	 * changed, so header/footer images are not touched.
+	 */
+	private function altInDescription($data, $output) {
+		if (!is_string($output) || empty($data['description']) || empty($data['heading_title'])) {
+			return $output;
+		}
+		$desc = (string)$data['description'];
+		$fixed = self::fillAlt($desc, strip_tags(html_entity_decode($data['heading_title'], ENT_QUOTES, 'UTF-8')));
+		if ($fixed !== $desc && strpos($output, $desc) !== false) {
+			$this->debug('alt added in description of ' . $this->route());
+			$output = str_replace($desc, $fixed, $output);
+		}
+		return $output;
+	}
+
+	public static function fillAlt($html, $alt) {
+		$n = 0;
+		return preg_replace_callback('#<img\b([^>]*?)(\s*/?)>#iu', function ($m) use ($alt, &$n) {
+			if (preg_match('#\balt\s*=\s*("[^"]*\S[^"]*"|\'[^\']*\S[^\']*\')#iu', $m[1])) {
+				return $m[0];
+			}
+			$n++;
+			$attrs = preg_replace('#\s*\balt\s*=\s*("\s*"|\'\s*\')#iu', '', $m[1]);
+			$text = $n > 1 ? $alt . ' — фото ' . $n : $alt;
+			return '<img' . $attrs . ' alt="' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '"' . $m[2] . '>';
+		}, $html);
 	}
 
 	// ------------------------------------------------------------------ helpers

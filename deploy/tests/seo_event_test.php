@@ -144,6 +144,14 @@ check(strpos($clean, '<image:loc>i.jpg</image:loc>') !== false && strpos($clean,
 $dom = new DOMDocument();
 check(@$dom->loadXML(str_replace('<image:', '<x', str_replace('</image:', '</x', $clean))) !== false, 'sitemap is well-formed XML');
 check(ControllerExtensionBarbaxSeo::cleanSitemap('<urlset></urlset>', 'https://barbax.ru/') === '<urlset></urlset>', 'empty sitemap untouched');
+// alt for images inside the page text (information/category view after): only the description fragment changes
+$a = ControllerExtensionBarbaxSeo::fillAlt('<p><img src="a.jpg"><img src="b.jpg" alt=""/><img alt="есть" src="c.jpg"></p>', 'Обзор "А"');
+check($a === '<p><img src="a.jpg" alt="Обзор &quot;А&quot;"><img src="b.jpg" alt="Обзор &quot;А&quot; — фото 2"/><img alt="есть" src="c.jpg"></p>', 'fillAlt: ' . $a);
+$data = array('heading_title' => 'Обзор', 'description' => '<img src="x.jpg">');
+$out = '<html><head></head><body><img src="logo.png"><div><img src="x.jpg"></div></body></html>';
+$c->information($route, $data, $out);
+check(strpos($out, '<img src="logo.png">') !== false && strpos($out, '<img src="x.jpg" alt="Обзор">') !== false, 'alt only inside description');
+
 $real = getenv('BARBAX_SITEMAP_SAMPLE');
 if ($real && is_file($real)) {
 	$r = ControllerExtensionBarbaxSeo::cleanSitemap(file_get_contents($real), 'https://barbax.ru/');
