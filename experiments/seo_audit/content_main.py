@@ -250,7 +250,7 @@ P['/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_we
     links=[('Проходные выключатели', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel'),
            ('Трёхклавишные', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel'),
            ('Одноклавишные', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/odnoklavishnye_vyklyuchateli_werkel'),
-           ('Статья: как подключить двухклавишный выключатель', '/blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel')],
+           ('Статья: как подключить двухклавишный выключатель', '/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel')],
 )
 
 P['/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel'] = dict(
@@ -321,7 +321,7 @@ P['/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel'
          'Для клавишного проходного выключателя ноль не нужен.'),
     ],
     links=[('Перекрёстные выключатели', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli'),
-           ('Статья: как подключить проходной выключатель', '/blog/kak-podklyuchit-prohodnoj-vyklyuchatel'),
+           ('Статья: как подключить проходной выключатель', '/kak-podklyuchit-prohodnoj-vyklyuchatel'),
            ('Выключатели с подсветкой', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/vyklyuchateli_s_podsvetkoj'),
            ('Рамки Werkel', '/ramki_werkel')],
 )
@@ -360,7 +360,7 @@ P['/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli'] = 
          'Два проходных и два перекрёстных выключателя.'),
     ],
     links=[('Проходные выключатели', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel'),
-           ('Статья: схема проходного и перекрёстного выключателя', '/blog/kak-podklyuchit-prohodnoj-vyklyuchatel'),
+           ('Статья: схема проходного и перекрёстного выключателя', '/kak-podklyuchit-prohodnoj-vyklyuchatel'),
            ('Все выключатели', '/rozetki_i_vyklyuchateli/vyklyuchateli-werkel')],
 )
 
@@ -655,7 +655,7 @@ P['/rozetki_i_vyklyuchateli/montazhnye_korobki_werkel'] = dict(
          '71 мм между центрами коробок.'),
     ],
     links=[('Розетки', '/rozetki_i_vyklyuchateli/rozetki_werkel'), ('Рамки', '/ramki_werkel'),
-           ('Статья: как собрать розеточный блок', '/blog/kak-vybrat-ramku-werkel')],
+           ('Статья: как собрать розеточный блок', '/kak-vybrat-ramku-werkel')],
 )
 
 P['/rozetki_i_vyklyuchateli/upravlenie_zhalyuzi_werkel'] = dict(

@@ -1,0 +1,274 @@
+[I 2026-12-01 18:04:11] concurrency model: async
+[I 2026-12-01 18:04:11] masquerade (NAT) address: None
+[I 2026-12-01 18:04:11] passive ports: None
+[I 2026-12-01 18:04:11] >>> starting FTP server on 127.0.0.1:40701, pid=160441 <<<
+fixtures: 1230 SEO rows
+---- deploy.py plan (exit 0)
+18:04:12 01_events.sql: 2 statements, 1 chunk(s)
+18:04:12 02_categories.sql: 136 statements, 2 chunk(s)
+18:04:13 03_products.sql: 1091 statements, 9 chunk(s)
+18:04:13 04_information.sql: 9 statements, 1 chunk(s)
+18:04:13 05_articles.sql: 93 statements, 1 chunk(s)
+18:04:13 06_settings.sql: 8 statements, 1 chunk(s)
+18:04:13 upload upload/catalog/controller/extension/barbax/seo.php -> catalog/controller/extension/barbax/seo.php (20181 bytes)
+18:04:13 home module: replace the module containing 'Интернет-магазин электрики, розеток' with content/home.html (3777 chars, 1 H1)
+18:04:13 .htaccess: prepend block with 16 301 rules (mirrors + old URLs) (auto-revert if the home page stops answering 200)
+18:04:13 robots.txt: 80 lines
+----
+ok   plan validates the package offline
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[] FTP session opened (connect)
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] USER 'deploy' logged in.
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_8902d8c72cc744a2.php completed=1 bytes=9757 seconds=0.002
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/index.php completed=1 bytes=86 seconds=0.001
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/config.php completed=1 bytes=275 seconds=0.001
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_8902d8c72cc744a2.php completed=1 bytes=9757 seconds=0.001
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/robots.txt completed=1 bytes=32 seconds=0.001
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/startup.php completed=1 bytes=14 seconds=0.001
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=91 seconds=0.001
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/image/catalog/logo.png completed=1 bytes=10 seconds=0.002
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog 550 'File exists.'
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller 550 'File exists.'
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension 257
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension/barbax 257
+[I 2026-12-01 18:04:14] 127.0.0.1:44280-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension/barbax/seo.php completed=1 bytes=20181 seconds=0.003
+[I 2026-12-01 18:04:23] 127.0.0.1:44280-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/robots.txt completed=1 bytes=1847 seconds=0.001
+[I 2026-12-01 18:04:23] 127.0.0.1:44280-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=91 seconds=0.002
+[I 2026-12-01 18:04:23] 127.0.0.1:44280-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=3291 seconds=0.003
+[I 2026-12-01 18:04:27] 127.0.0.1:44280-[deploy] DELE /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_8902d8c72cc744a2.php 250
+[I 2026-12-01 18:04:27] 127.0.0.1:44280-[deploy] FTP session closed (disconnect).
+---- deploy.py deploy (exit 0)
+18:04:14 FTP ok, site root: 
+18:04:14 DB tool ok: PHP 8.5.11, MySQL 5.7.44, prefix oc_, 159 tables, max_allowed_packet 4194304
+18:04:14 backup: 7 files, 0.0 MB in /tmp/barbax-deploy-test-51b3n78x/backup/2026-12-01/files
+18:04:14 backup: database 0.6 MB, 159 tables -> /tmp/barbax-deploy-test-51b3n78x/backup/2026-12-01
+18:04:14 uploaded catalog/controller/extension/barbax/seo.php
+18:04:14 applied 01_events.sql: 1 chunk(s), 11 row(s) changed
+18:04:15 applied 02_categories.sql: 2 chunk(s), 134 row(s) changed
+18:04:22 applied 03_products.sql: 9 chunk(s), 1089 row(s) changed
+18:04:22 applied 04_information.sql: 1 chunk(s), 7 row(s) changed
+18:04:23 applied 05_articles.sql: 1 chunk(s), 65 row(s) changed
+18:04:23 applied 06_settings.sql: 1 chunk(s), 5 row(s) changed
+18:04:23 home module replaced: [{'module_id': 36, 'name': 'home text', 'code': 'html', 'language': 1, 'marker_in': 'description', 'old_length': 194}]
+18:04:23 robots.txt replaced (the old one is in /tmp/barbax-deploy-test-51b3n78x/backup/2026-12-01/files/robots.txt)
+18:04:23 .htaccess updated, home page answers 200
+18:04:23 cache: 1 file(s) deleted
+18:04:25 FAIL http://127.0.0.1:58405/  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/rozetki_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/odnoklavishnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/vyklyuchateli_s_podsvetkoj  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/sensornyj_vyklyuchatel_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dimmer  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/kartochnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/klavishi_i_knopki  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/nakladki_i_klavishi_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/datchiki_dvizheniya_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/montazhnye_korobki_werkel  title 'test'; description differs; no canonical
+18:04:25 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/upravlenie_zhalyuzi_werkel  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyvod_kabelya_werkel  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyvod_kabelya_werkel/zaglushki_vyklyuchatelej_i_rozetok_werkel  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_favorit  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_favorit_runda  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_stark  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_snabb  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_snabb_basic_werkel  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_palacio  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_antik  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_antik_runda_werkel  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_legend  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_stream  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_elite  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_baguette  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_platinum  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_acrylic  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_aluminium  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_fiore  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_hammer  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_diamant  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_metallic  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_acrylic/acrylic-ajvori  title 'test'; description differs; no canonical
+18:04:26 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_favorit/favorit_mokko  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_snabb_basic_werkel/snabb_basic_slonovaya_kost  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0011429-ramka-na-1-post-palacio-gracia-zolotobelyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0012408-ramka-na-1-post-hammer-chernyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0021331-ramka-na-2-posta-palacio-hrombelyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0022406-ramka-na-2-posta-hammer-serebryanyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0031329-ramka-na-3-posta-palacio-zolotobelyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0032206-ramka-na-3-posta-fiore-serebryanyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0041142-ramka-na-4-posta-favorit-latte-steklo  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0042111-ramka-na-4-posta-stream-shampan  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0051329-ramka-na-5-postov-palacio-zolotobelyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w0081602-ramka-dlya-dvojnoj-rozetki-metallic-glyantsevyj-nikel  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1110062-vyklyuchatel-odnoklavishnyj-ajvori-matovyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1112101-vyklyuchatel-odnoklavishnyj-prohodnoj-s-podsvetkoj-belyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1119013-klavisha-dlya-vyklyuchatelya-perekrestnogo-perlamutrovyj-riflenyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1120165-vyklyuchatel-dvuhklavishnyj-s-podsvetkoj-serebryanyj-matovyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1122403-vyklyuchatel-dvuhklavishnyj-s-samovozvratom-slonovaya-kost  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1142010-dimmer-shampan-riflenyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/w1154408-vstraivaemaya-led-podsvetka-mun-chernyj-matovyj  title 'test'; description differs; no canonical
+18:04:27 FAIL http://127.0.0.1:58405/ -> 200 
+18:04:27 FAIL http://www.127.0.0.1:58405/ -> 0 
+18:04:27 FAIL http://127.0.0.1:58405/werkel -> 200 
+18:04:27 FAIL http://127.0.0.1:58405/ramki/snabb -> 200 
+18:04:27 ok   http://127.0.0.1:58405/robots.txt -> 200 
+18:04:27 ok   robots.txt matches deploy/upload/robots.txt
+18:04:27 FAIL sitemap.xml: status 200, 0 <url>, 0 unique, no index.php?route=
+18:04:27 verification: 65 check(s) failed
+18:04:27 DB tool removed from the server
+----
+ok   deploy exit code 0
+ok   no password in the deploy output
+ok   backup manifest complete
+ok   backup skips only caches
+ok   database dump
+ok   backup happens before any change
+ok   11 events registered
+ok   all product meta updated
+ok   all category meta updated
+ok   product row equals pages_seo.csv
+ok   information meta updated
+ok   13 blog articles created (indexable, with SEO URL)
+ok   route meta setting (serialized JSON)
+ok   home module replaced
+ok   other modules untouched
+ok   robots.txt uploaded
+ok   .htaccess block first, ocStore rules kept
+ok   seo.php uploaded
+ok   cache cleared
+ok   DB tool removed after deploy
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[] FTP session opened (connect)
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] USER 'deploy' logged in.
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_2f53002a51bc75fb.php completed=1 bytes=9757 seconds=0.001
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog 550 'File exists.'
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller 550 'File exists.'
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension 550 'File exists.'
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] MKD /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension/barbax 550 'File exists.'
+[I 2026-12-01 18:04:30] 127.0.0.1:50904-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension/barbax/seo.php completed=1 bytes=20181 seconds=0.001
+[I 2026-12-01 18:04:41] 127.0.0.1:50904-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/robots.txt completed=1 bytes=1847 seconds=0.001
+[I 2026-12-01 18:04:41] 127.0.0.1:50904-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=3291 seconds=0.001
+[I 2026-12-01 18:04:41] 127.0.0.1:50904-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=3291 seconds=0.001
+[I 2026-12-01 18:04:46] 127.0.0.1:50904-[deploy] DELE /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_2f53002a51bc75fb.php 250
+[I 2026-12-01 18:04:46] 127.0.0.1:50904-[deploy] FTP session closed (disconnect).
+---- deploy.py deploy --skip-backup (exit 0)
+18:04:30 FTP ok, site root: 
+18:04:30 DB tool ok: PHP 8.5.11, MySQL 5.7.44, prefix oc_, 159 tables, max_allowed_packet 4194304
+18:04:30 uploaded catalog/controller/extension/barbax/seo.php
+18:04:30 applied 01_events.sql: 1 chunk(s), 22 row(s) changed
+18:04:30 applied 02_categories.sql: 2 chunk(s), 0 row(s) changed
+18:04:41 applied 03_products.sql: 9 chunk(s), 0 row(s) changed
+18:04:41 applied 04_information.sql: 1 chunk(s), 0 row(s) changed
+18:04:41 applied 05_articles.sql: 1 chunk(s), 52 row(s) changed
+18:04:41 applied 06_settings.sql: 1 chunk(s), 6 row(s) changed
+18:04:41 home module replaced: [{'module_id': 36, 'name': 'home text', 'code': 'html', 'language': 1, 'marker_in': 'description', 'old_length': 3777}]
+18:04:41 robots.txt replaced (the old one is in /tmp/barbax-deploy-test-51b3n78x/backup/2026-12-01/files/robots.txt)
+18:04:41 .htaccess updated, home page answers 200
+18:04:41 cache: 0 file(s) deleted
+18:04:43 FAIL http://127.0.0.1:58405/  title 'test'; description differs; no canonical
+18:04:43 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/rozetki_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/odnoklavishnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/vyklyuchateli_s_podsvetkoj  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/sensornyj_vyklyuchatel_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dimmer  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/kartochnye_vyklyuchateli_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/klavishi_i_knopki  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/nakladki_i_klavishi_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/datchiki_dvizheniya_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/montazhnye_korobki_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/upravlenie_zhalyuzi_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyvod_kabelya_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/rozetki_i_vyklyuchateli/vyvod_kabelya_werkel/zaglushki_vyklyuchatelej_i_rozetok_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_favorit  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_favorit_runda  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_stark  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_snabb  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_snabb_basic_werkel  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_palacio  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_antik  title 'test'; description differs; no canonical
+18:04:44 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_antik_runda_werkel  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_legend  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_stream  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_elite  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_baguette  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_platinum  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_acrylic  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_aluminium  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_fiore  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_hammer  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_diamant  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_metallic  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_acrylic/acrylic-ajvori  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_favorit/favorit_mokko  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/ramki_werkel/ramki_snabb_basic_werkel/snabb_basic_slonovaya_kost  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0011429-ramka-na-1-post-palacio-gracia-zolotobelyj  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0012408-ramka-na-1-post-hammer-chernyj  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0021331-ramka-na-2-posta-palacio-hrombelyj  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0022406-ramka-na-2-posta-hammer-serebryanyj  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0031329-ramka-na-3-posta-palacio-zolotobelyj  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0032206-ramka-na-3-posta-fiore-serebryanyj  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0041142-ramka-na-4-posta-favorit-latte-steklo  title 'test'; description differs; no canonical
+18:04:45 FAIL http://127.0.0.1:58405/w0042111-ramka-na-4-posta-stream-shampan  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w0051329-ramka-na-5-postov-palacio-zolotobelyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w0081602-ramka-dlya-dvojnoj-rozetki-metallic-glyantsevyj-nikel  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1110062-vyklyuchatel-odnoklavishnyj-ajvori-matovyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1112101-vyklyuchatel-odnoklavishnyj-prohodnoj-s-podsvetkoj-belyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1119013-klavisha-dlya-vyklyuchatelya-perekrestnogo-perlamutrovyj-riflenyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1120165-vyklyuchatel-dvuhklavishnyj-s-podsvetkoj-serebryanyj-matovyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1122403-vyklyuchatel-dvuhklavishnyj-s-samovozvratom-slonovaya-kost  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1142010-dimmer-shampan-riflenyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/w1154408-vstraivaemaya-led-podsvetka-mun-chernyj-matovyj  title 'test'; description differs; no canonical
+18:04:46 FAIL http://127.0.0.1:58405/ -> 200 
+18:04:46 FAIL http://www.127.0.0.1:58405/ -> 0 
+18:04:46 FAIL http://127.0.0.1:58405/werkel -> 200 
+18:04:46 FAIL http://127.0.0.1:58405/ramki/snabb -> 200 
+18:04:46 ok   http://127.0.0.1:58405/robots.txt -> 200 
+18:04:46 ok   robots.txt matches deploy/upload/robots.txt
+18:04:46 FAIL sitemap.xml: status 200, 0 <url>, 0 unique, no index.php?route=
+18:04:46 verification: 65 check(s) failed
+18:04:46 DB tool removed from the server
+----
+ok   second deploy is idempotent
+ok   no duplicated SEO URLs
+ok   articles not duplicated by the second deploy
+ok   no token -> 403
+ok   wrong token -> 403
+ok   unconfigured copy refuses everything
+ok   select refuses writes
+ok   sql stops at the first error
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[] FTP session opened (connect)
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[deploy] USER 'deploy' logged in.
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_01fa0fa74d6d5b02.php completed=1 bytes=9757 seconds=0.003
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/robots.txt completed=1 bytes=32 seconds=0.002
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[deploy] RETR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=3291 seconds=0.001
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[deploy] STOR /tmp/barbax-deploy-test-51b3n78x/site/.htaccess completed=1 bytes=91 seconds=0.001
+[I 2026-12-01 18:04:47] 127.0.0.1:52090-[deploy] DELE /tmp/barbax-deploy-test-51b3n78x/site/catalog/controller/extension/barbax/seo.php 250
+[I 2026-12-01 18:04:50] 127.0.0.1:52090-[deploy] DELE /tmp/barbax-deploy-test-51b3n78x/site/barbax_db_tool_01fa0fa74d6d5b02.php 250
+[I 2026-12-01 18:04:50] 127.0.0.1:52090-[deploy] FTP session closed (disconnect).
+---- deploy.py rollback --db (exit 0)
+18:04:47 FTP ok, site root: 
+18:04:47 DB tool ok: PHP 8.5.11, MySQL 5.7.44, prefix oc_, 159 tables, max_allowed_packet 4194304
+18:04:47 files restored, seo.php removed, events deleted
+18:04:50 database restored from /tmp/barbax-deploy-test-51b3n78x/backup/2026-12-01/db.sql
+18:04:50 DB tool removed from the server
+----
+ok   rollback exit code 0
+ok   rollback: events removed
+ok   rollback: product meta restored from the dump
+ok   rollback: home module restored
+ok   rollback: robots.txt
+ok   rollback: .htaccess
+ok   rollback: seo.php removed
+[I 2026-12-01 18:04:51] >>> shutting down FTP server, pid=160441, 0 open socket(s) <<<
+all checks passed

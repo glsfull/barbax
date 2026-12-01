@@ -1,0 +1,61 @@
+/rozetki_i_vyklyuchateli — Розетки и выключатели Werkel
+/rozetki_i_vyklyuchateli/rozetki_werkel — Розетки Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel — Выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/odnoklavishnye_vyklyuchateli_werkel — Одноклавишные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_werkel — Двухклавишные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel — Трёхклавишные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel — Проходные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli — Перекрёстные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/vyklyuchateli_s_podsvetkoj — Выключатели Werkel с подсветкой
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/sensornyj_vyklyuchatel_werkel — Сенсорные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dimmer — Диммеры Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/kartochnye_vyklyuchateli_werkel — Карточные выключатели Werkel
+/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/klavishi_i_knopki — Клавиши и кнопки Werkel
+/rozetki_i_vyklyuchateli/nakladki_i_klavishi_werkel — Накладки и клавиши Werkel
+/rozetki_i_vyklyuchateli/datchiki_dvizheniya_werkel — Датчики движения Werkel
+/rozetki_i_vyklyuchateli/montazhnye_korobki_werkel — Монтажные коробки Werkel
+/rozetki_i_vyklyuchateli/upravlenie_zhalyuzi_werkel — Управление жалюзи Werkel
+/rozetki_i_vyklyuchateli/vyvod_kabelya_werkel — Вывод кабеля Werkel
+/rozetki_i_vyklyuchateli/vyvod_kabelya_werkel/zaglushki_vyklyuchatelej_i_rozetok_werkel — Заглушки для розеток и выключателей Werkel
+/ramki_werkel — Рамки Werkel для розеток и выключателей
+/ramki_werkel/ramki_favorit — Рамки Werkel Favorit
+/ramki_werkel/ramki_favorit_runda — Рамки Werkel Favorit Runda
+/ramki_werkel/ramki_stark — Рамки Werkel Stark
+/ramki_werkel/ramki_snabb — Рамки Werkel Snabb
+/ramki_werkel/ramki_snabb_basic_werkel — Рамки Werkel Snabb Basic
+/ramki_werkel/ramki_palacio — Рамки Werkel Palacio
+/ramki_werkel/ramki_antik — Рамки Werkel Antik
+/ramki_werkel/ramki_antik_runda_werkel — Рамки Werkel Antik Runda
+/ramki_werkel/ramki_legend — Рамки Werkel Legend
+/ramki_werkel/ramki_stream — Рамки Werkel Stream
+/ramki_werkel/ramki_elite — Рамки Werkel Elite
+/ramki_werkel/ramki_baguette — Рамки Werkel Baguette
+/ramki_werkel/ramki_platinum — Рамки Werkel Platinum
+/ramki_werkel/ramki_acrylic — Рамки Werkel Acrylic
+/ramki_werkel/ramki_aluminium — Рамки Werkel Aluminium
+/ramki_werkel/ramki_fiore — Рамки Werkel Fiore
+/ramki_werkel/ramki_hammer — Рамки Werkel Hammer
+/ramki_werkel/ramki_diamant — Рамки Werkel Diamant
+/ramki_werkel/ramki_metallic — Рамки Werkel Metallic
+/termoregulyatory_werkel — Терморегуляторы Werkel для тёплого пола
+/termoregulyatory_werkel/termoregulyatory_werkel_mekhanicheskie — Механические терморегуляторы Werkel
+/termoregulyatory_werkel/programmiruemye_termoregulyatory — Программируемые терморегуляторы Werkel
+/termoregulyatory_werkel/termoregulyator-senser — Сенсорные терморегуляторы Werkel
+/termoregulyatory_werkel/umnye_termoregulyatory_werkel — Умные терморегуляторы Werkel с Wi-Fi
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel — Накладные розетки и выключатели Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel — Розетки накладного монтажа Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro — Ретро-розетки Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel/kommunikacionnye_retro_rozetki — Коммуникационные ретро-розетки Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/vyklyuchateli_nakladnogo_montazha_werkel — Выключатели накладного монтажа Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/vyklyuchateli_nakladnogo_montazha_werkel/vyklyuchatel_retro_werkel — Ретро-выключатели Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/ramki_nakladnogo_montazha_werkel — Рамки накладного монтажа Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha — Аксессуары для накладного монтажа Werkel
+/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/kabeli_dlya_nakladnogo_montazha_werkel — Кабели для накладного монтажа Werkel
+/kabel_retro — Ретро-кабель витой Werkel
+/vintage-werkel — Винтажные розетки и выключатели Werkel
+/udliniteli-werkel — Удлинители Werkel
+/led_podsvetka — LED-подсветка Werkel для лестниц и коридоров
+/avtomaticheskie-vyklyuchateli — Автоматические выключатели и защитная автоматика
+/avtomaticheskie-vyklyuchateli/differencialnye_avtomaty — Дифференциальные автоматы
+/avtomaticheskie-vyklyuchateli/ustrojstva_zashchitnogo_otklyucheniya — Устройства защитного отключения (УЗО)
+/avtomaticheskie-vyklyuchateli/klemmniki — Клеммники и соединительные клеммы

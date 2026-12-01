@@ -20,14 +20,14 @@
 Документ — единое техническое задание для SEO-продвижения интернет-магазина Barbax в Яндексе. Для **каждой** проиндексированной страницы сайта (1243 страниц: главная, 142 категорий и подкатегорий, 12 информационных и служебных страниц, 1089 карточек товаров) приведены текущее состояние, новые Title/Description/H1, структура заголовков, SEO-текст, FAQ, alt-тексты, canonical/robots, хлебные крошки, перелинковка, рекомендации по сниппету и готовая JSON-LD разметка.
 
 **Как собирались данные**
-- Полный обход сайта собственным краулером (1471 URL: 1089 товаров, 172 адресов категорий, ошибки и редиректы) с разбором title, description, keywords, H1–H3, canonical, robots, JSON-LD/microdata, alt, характеристик, цен и наличия. Скрипты — `experiments/seo_audit/` (crawl.py → extract.py → build_doc.py).
+- Полный обход сайта собственным краулером (1297 URL: 1089 товаров, 172 адресов категорий, ошибки и редиректы) с разбором title, description, keywords, H1–H3, canonical, robots, JSON-LD/microdata, alt, характеристик, цен и наличия. Скрипты — `experiments/seo_audit/` (crawl.py → extract.py → build_doc.py).
 - Проверка заголовков ответа (HTTP/2, gzip, кэширование, зеркала) curl; анализ robots.txt и трёх sitemap-файлов.
 - Официальная документация Яндекса и Google (раздел 9) — каждая рекомендация опирается на конкретную страницу справки.
 
 **Ограничения (честно)**
-- **Вордстат недоступен без авторизации** («Вордстат доступен только авторизованным пользователям» — https://yandex.ru/support2/wordstat/ru/). Частоты в ядре даны экспертными диапазонами (ВЧ > 5 000, СЧ 500–5 000, НЧ 50–500, мНЧ < 50 показов в месяц по России); точные значения нужно снять в Вордстате по инструкции из раздела 10. Распределение ключей по страницам от уточнения частот не меняется — меняется только приоритет.
-- **Файл werkel.txt, упомянутый в задаче, в репозитории отсутствует** (в репозитории только README.md и удалённый архив сайта). Ядро собрано заново по ассортименту сайта, структуре каталога и типовым запросам ниши и расширено до 460 ключей; если werkel.txt появится, его ключи добавляются в `data/semantic_core.csv` и распределяются по тем же правилам.
-- Код сайта не изменялся (требование задачи). Все изменения описаны как инструкции; готовые к импорту мета-теги — в `data/meta_import.csv`.
+- **Частоты — из API Вордстата** (ключ из задачи, регион 225 «Россия»): основное ядро с точными частотами — `keywords_core.csv` (1153 ключей, широкая и точная `"!…"` частота, один ключ — одна страница); методика и лимиты API — раздел 0 `SEO_AUDIT.md`. Ниже по тексту частотные группы показаны диапазонами (ВЧ > 5 000, СЧ 500–5 000, НЧ 50–500, мНЧ < 50 показов в месяц) — это первичное ядро `data/semantic_core.csv`, по которому писались тексты. Целевые страницы в двух файлах совпадают не для всех ключей; при расхождении приоритет у `keywords_core.csv` (он построен на фактических частотах API).
+- **Файл werkel.txt, упомянутый в задаче, в репозитории отсутствует** (в репозитории только README.md и удалённый архив сайта). Ядро собрано заново по ассортименту сайта, структуре каталога и типовым запросам ниши и расширено до 460 ключей; если werkel.txt появится, его ключи добавляются в seeds `experiments/seo_audit/ws_collect.py` и распределяются `ws_core.py` по тем же правилам.
+- Все изменения сайта собраны в пакет `deploy/` (мета, тексты, события, robots.txt, .htaccess; бэкап делается автоматически) и записаны в `SEO_CHANGELOG.md`. **На barbax.ru пакет пока не применён**: FTP-логин из задачи отвечает 530. Мета-теги для ручного импорта — в `data/meta_import.csv`.
 - Реквизиты (ИНН/ОГРН), режим работы и сроки доставки по регионам на сайте не опубликованы — в текстах стоят заполнители «[Заполнить: …]», их нельзя заменять выдуманными данными.
 
 **Правила текстов**: только white-hat; тексты написаны заново (не копия производителя и текущих описаний), без скрытого текста; плотность самого частого слова ≤ 3–5 %; учтён mobile-first (текст и характеристики видны без кликов, FAQ раскрытым списком или `<details>` с текстом в HTML). Измеренные показатели — в приложении 11.
@@ -38,7 +38,7 @@
 
 | Показатель | Значение |
 |---|---|
-| URL в обходе | 1471 (200: 1342, 404: 128, 500: 1) |
+| URL в обходе | 1297 (200: 1284, 404: 12, 500: 1) |
 | Индексируемые страницы (200, без редиректа и параметров) | 1243 |
 | Товаров / категорий | 1089 / 142 (из них 73 цветовых подкатегорий рамок, 7 фильтр-страниц) |
 | Настоящие 404 со ссылками | 12 (остальные 404 — артефакты относительных ссылок обхода, исключены) |
@@ -504,31 +504,31 @@
 | 433 | рамки werkel тюмень | мНЧ (< 50) | ГЕО (РФ) | коммерческий + гео | https://barbax.ru/ramki_werkel |
 | 434 | рамки werkel саратов | мНЧ (< 50) | ГЕО (РФ) | коммерческий + гео | https://barbax.ru/ramki_werkel |
 | 435 | рамки werkel сочи | мНЧ (< 50) | ГЕО (РФ) | коммерческий + гео | https://barbax.ru/ramki_werkel |
-| 436 | как подключить проходной выключатель | СЧ (500–5 000) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/blog/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
-| 437 | схема проходного выключателя с двух мест | НЧ (50–500) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/blog/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
-| 438 | проходной выключатель схема подключения | СЧ (500–5 000) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/blog/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
-| 439 | схема подключения перекрестного выключателя | НЧ (50–500) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/blog/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
-| 440 | как подключить двухклавишный выключатель | СЧ (500–5 000) | Статья: как подключить двухклавишный выключатель | информационный | https://barbax.ru/blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel (новая статья) |
-| 441 | схема двухклавишного выключателя | НЧ (50–500) | Статья: как подключить двухклавишный выключатель | информационный | https://barbax.ru/blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel (новая статья) |
-| 442 | как выбрать терморегулятор для теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
-| 443 | какой терморегулятор лучше для теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
-| 444 | как подключить терморегулятор теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
-| 445 | датчик температуры теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
-| 446 | как выбрать рамку для розеток | мНЧ (< 50) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/blog/kak-vybrat-ramku-werkel (новая статья) |
-| 447 | как собрать блок розеток в одну рамку | мНЧ (< 50) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/blog/kak-vybrat-ramku-werkel (новая статья) |
-| 448 | расстояние между подрозетниками 71 мм | НЧ (50–500) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/blog/kak-vybrat-ramku-werkel (новая статья) |
-| 449 | как установить рамку на розетку | НЧ (50–500) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/blog/kak-vybrat-ramku-werkel (новая статья) |
-| 450 | как снять рамку werkel | мНЧ (< 50) | Статья: как разобрать розетку и выключатель Werkel | информационный | https://barbax.ru/blog/kak-razobrat-rozetku-werkel (новая статья) |
-| 451 | как разобрать выключатель werkel | мНЧ (< 50) | Статья: как разобрать розетку и выключатель Werkel | информационный | https://barbax.ru/blog/kak-razobrat-rozetku-werkel (новая статья) |
-| 452 | ретро проводка своими руками | НЧ (50–500) | Статья: ретро-проводка в деревянном доме | информационный | https://barbax.ru/blog/retro-provodka-v-derevyannom-dome (новая статья) |
-| 453 | монтаж ретро проводки на изоляторах | НЧ (50–500) | Статья: ретро-проводка в деревянном доме | информационный | https://barbax.ru/blog/retro-provodka-v-derevyannom-dome (новая статья) |
-| 454 | на какой высоте устанавливать розетки | СЧ (500–5 000) | Статья: высота установки розеток и выключателей | информационный | https://barbax.ru/blog/vysota-ustanovki-rozetok (новая статья) |
-| 455 | высота выключателя от пола | НЧ (50–500) | Статья: высота установки розеток и выключателей | информационный | https://barbax.ru/blog/vysota-ustanovki-rozetok (новая статья) |
-| 456 | werkel какая страна | НЧ (50–500) | Статья: Werkel — чей бренд и где производится | информационный | https://barbax.ru/blog/werkel-chej-brend (новая статья) |
-| 457 | werkel или schneider | мНЧ (< 50) | Статья: Werkel — чей бренд и где производится | информационный | https://barbax.ru/blog/werkel-chej-brend (новая статья) |
-| 458 | werkel или legrand | мНЧ (< 50) | Статья: Werkel — чей бренд и где производится | информационный | https://barbax.ru/blog/werkel-chej-brend (новая статья) |
-| 459 | какую usb розетку выбрать | мНЧ (< 50) | Статья: USB-розетка — что выбрать | информационный | https://barbax.ru/blog/kak-vybrat-usb-rozetku (новая статья) |
-| 460 | розетка с usb type c мощность | мНЧ (< 50) | Статья: USB-розетка — что выбрать | информационный | https://barbax.ru/blog/kak-vybrat-usb-rozetku (новая статья) |
+| 436 | как подключить проходной выключатель | СЧ (500–5 000) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
+| 437 | схема проходного выключателя с двух мест | НЧ (50–500) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
+| 438 | проходной выключатель схема подключения | СЧ (500–5 000) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
+| 439 | схема подключения перекрестного выключателя | НЧ (50–500) | Статья: как подключить проходной выключатель | информационный | https://barbax.ru/kak-podklyuchit-prohodnoj-vyklyuchatel (новая статья) |
+| 440 | как подключить двухклавишный выключатель | СЧ (500–5 000) | Статья: как подключить двухклавишный выключатель | информационный | https://barbax.ru/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel (новая статья) |
+| 441 | схема двухклавишного выключателя | НЧ (50–500) | Статья: как подключить двухклавишный выключатель | информационный | https://barbax.ru/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel (новая статья) |
+| 442 | как выбрать терморегулятор для теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
+| 443 | какой терморегулятор лучше для теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
+| 444 | как подключить терморегулятор теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
+| 445 | датчик температуры теплого пола | НЧ (50–500) | Статья: как выбрать терморегулятор для тёплого пола | информационный | https://barbax.ru/kak-vybrat-termoregulyator-dlya-teplogo-pola (новая статья) |
+| 446 | как выбрать рамку для розеток | мНЧ (< 50) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/kak-vybrat-ramku-werkel (новая статья) |
+| 447 | как собрать блок розеток в одну рамку | мНЧ (< 50) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/kak-vybrat-ramku-werkel (новая статья) |
+| 448 | расстояние между подрозетниками 71 мм | НЧ (50–500) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/kak-vybrat-ramku-werkel (новая статья) |
+| 449 | как установить рамку на розетку | НЧ (50–500) | Статья: как выбрать рамку и собрать розеточный блок | информационный | https://barbax.ru/kak-vybrat-ramku-werkel (новая статья) |
+| 450 | как снять рамку werkel | мНЧ (< 50) | Статья: как разобрать розетку и выключатель Werkel | информационный | https://barbax.ru/kak-razobrat-rozetku-werkel (новая статья) |
+| 451 | как разобрать выключатель werkel | мНЧ (< 50) | Статья: как разобрать розетку и выключатель Werkel | информационный | https://barbax.ru/kak-razobrat-rozetku-werkel (новая статья) |
+| 452 | ретро проводка своими руками | НЧ (50–500) | Статья: ретро-проводка в деревянном доме | информационный | https://barbax.ru/retro-provodka-v-derevyannom-dome (новая статья) |
+| 453 | монтаж ретро проводки на изоляторах | НЧ (50–500) | Статья: ретро-проводка в деревянном доме | информационный | https://barbax.ru/retro-provodka-v-derevyannom-dome (новая статья) |
+| 454 | на какой высоте устанавливать розетки | СЧ (500–5 000) | Статья: высота установки розеток и выключателей | информационный | https://barbax.ru/vysota-ustanovki-rozetok (новая статья) |
+| 455 | высота выключателя от пола | НЧ (50–500) | Статья: высота установки розеток и выключателей | информационный | https://barbax.ru/vysota-ustanovki-rozetok (новая статья) |
+| 456 | werkel какая страна | НЧ (50–500) | Статья: Werkel — чей бренд и где производится | информационный | https://barbax.ru/werkel-chej-brend (новая статья) |
+| 457 | werkel или schneider | мНЧ (< 50) | Статья: Werkel — чей бренд и где производится | информационный | https://barbax.ru/werkel-chej-brend (новая статья) |
+| 458 | werkel или legrand | мНЧ (< 50) | Статья: Werkel — чей бренд и где производится | информационный | https://barbax.ru/werkel-chej-brend (новая статья) |
+| 459 | какую usb розетку выбрать | мНЧ (< 50) | Статья: USB-розетка — что выбрать | информационный | https://barbax.ru/kak-vybrat-usb-rozetku (новая статья) |
+| 460 | розетка с usb type c мощность | мНЧ (< 50) | Статья: USB-розетка — что выбрать | информационный | https://barbax.ru/kak-vybrat-usb-rozetku (новая статья) |
 
 Кроме этого, для каждой из 1089 карточек в разделе 5 указаны 3–4 низкочастотных ключа (название модели, тип + цвет, артикул) — они не пересекаются с ключами категорий, так как содержат модель/артикул.
 
@@ -693,15 +693,15 @@
   /politika_konfidencialnosti  — Политика конфиденциальности
   /politika_bezopasnosti  — Политика безопасности
 Новые статьи блога:
-  /blog/kak-podklyuchit-prohodnoj-vyklyuchatel  — как подключить проходной выключатель  (4 ключ.)
-  /blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel  — как подключить двухклавишный выключатель  (2 ключ.)
-  /blog/kak-vybrat-termoregulyator-dlya-teplogo-pola  — как выбрать терморегулятор для тёплого пола  (4 ключ.)
-  /blog/kak-vybrat-ramku-werkel  — как выбрать рамку и собрать розеточный блок  (4 ключ.)
-  /blog/kak-razobrat-rozetku-werkel  — как разобрать розетку и выключатель Werkel  (2 ключ.)
-  /blog/retro-provodka-v-derevyannom-dome  — ретро-проводка в деревянном доме  (2 ключ.)
-  /blog/vysota-ustanovki-rozetok  — высота установки розеток и выключателей  (2 ключ.)
-  /blog/werkel-chej-brend  — Werkel — чей бренд и где производится  (3 ключ.)
-  /blog/kak-vybrat-usb-rozetku  — USB-розетка — что выбрать  (2 ключ.)
+  /kak-podklyuchit-prohodnoj-vyklyuchatel  — как подключить проходной выключатель  (4 ключ.)
+  /kak-podklyuchit-dvuhklavishnyj-vyklyuchatel  — как подключить двухклавишный выключатель  (2 ключ.)
+  /kak-vybrat-termoregulyator-dlya-teplogo-pola  — как выбрать терморегулятор для тёплого пола  (4 ключ.)
+  /kak-vybrat-ramku-werkel  — как выбрать рамку и собрать розеточный блок  (4 ключ.)
+  /kak-razobrat-rozetku-werkel  — как разобрать розетку и выключатель Werkel  (2 ключ.)
+  /retro-provodka-v-derevyannom-dome  — ретро-проводка в деревянном доме  (2 ключ.)
+  /vysota-ustanovki-rozetok  — высота установки розеток и выключателей  (2 ключ.)
+  /werkel-chej-brend  — Werkel — чей бренд и где производится  (3 ключ.)
+  /kak-vybrat-usb-rozetku  — USB-розетка — что выбрать  (2 ключ.)
 ```
 
 **Правила распределения (защита от каннибализации)**
@@ -751,9 +751,9 @@
 | /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel | 4 | накладные розетки и выключатели werkel |
 | /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/vyklyuchateli_nakladnogo_montazha_werkel/vyklyuchatel_retro_werkel | 4 | ретро выключатель |
 | /rozetki_i_vyklyuchateli/montazhnye_korobki_werkel | 4 | подрозетники для гипсокартона |
-| /blog/kak-podklyuchit-prohodnoj-vyklyuchatel | 4 | как подключить проходной выключатель |
-| /blog/kak-vybrat-termoregulyator-dlya-teplogo-pola | 4 | как выбрать терморегулятор для теплого пола |
-| /blog/kak-vybrat-ramku-werkel | 4 | расстояние между подрозетниками 71 мм |
+| /kak-podklyuchit-prohodnoj-vyklyuchatel | 4 | как подключить проходной выключатель |
+| /kak-vybrat-termoregulyator-dlya-teplogo-pola | 4 | как выбрать терморегулятор для теплого пола |
+| /kak-vybrat-ramku-werkel | 4 | расстояние между подрозетниками 71 мм |
 | /ramki_werkel/ramki_aluminium | 3 | металлические рамки для розеток |
 | /termoregulyatory_werkel/termoregulyator-senser | 3 | сенсорный терморегулятор werkel |
 | /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha | 3 | ретро изоляторы купить |
@@ -770,7 +770,7 @@
 | /rukovodstvo_po_ehkspluatacii | 3 | werkel инструкция |
 | /obzor_vyklyuchatelya_s_podsvetkoj_werkel | 3 | как подключить выключатель с подсветкой |
 | /obzor_sensornogo_vyklyuchatelya_s_podsvetkoj_werkel | 3 | как подключить сенсорный выключатель |
-| /blog/werkel-chej-brend | 3 | werkel какая страна |
+| /werkel-chej-brend | 3 | werkel какая страна |
 | /ramki_werkel/ramki_favorit/favorit_belyj | 2 | рамка werkel favorit белая стекло |
 | /ramki_werkel/ramki_favorit/favorit-chernyj | 2 | рамка werkel favorit черная |
 | /ramki_werkel/ramki_snabb_basic_werkel | 2 | werkel snabb basic |
@@ -790,11 +790,11 @@
 | /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/kabeli_dlya_nakladnogo_montazha_werkel | 2 | кабель для накладного монтажа |
 | /contacts | 2 | barbax контакты |
 | /werkel-official | 2 | бренд werkel |
-| /blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel | 2 | как подключить двухклавишный выключатель |
-| /blog/kak-razobrat-rozetku-werkel | 2 | как снять рамку werkel |
-| /blog/retro-provodka-v-derevyannom-dome | 2 | ретро проводка своими руками |
-| /blog/vysota-ustanovki-rozetok | 2 | на какой высоте устанавливать розетки |
-| /blog/kak-vybrat-usb-rozetku | 2 | какую usb розетку выбрать |
+| /kak-podklyuchit-dvuhklavishnyj-vyklyuchatel | 2 | как подключить двухклавишный выключатель |
+| /kak-razobrat-rozetku-werkel | 2 | как снять рамку werkel |
+| /retro-provodka-v-derevyannom-dome | 2 | ретро проводка своими руками |
+| /vysota-ustanovki-rozetok | 2 | на какой высоте устанавливать розетки |
+| /kak-vybrat-usb-rozetku | 2 | какую usb розетку выбрать |
 | /ramki_werkel/ramki_favorit/favorit-dymchatyj | 1 | werkel favorit дымчатый |
 | /ramki_werkel/ramki_favorit/favorit-shampan | 1 | werkel favorit шампань |
 | /ramki_werkel/ramki_favorit/favorit-belyj-matovyj | 1 | werkel favorit белый матовый |
@@ -1360,7 +1360,7 @@ Barbax — специализированный интернет-магазин 
 - ЧПУ: оставить `/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_werkel` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Двухклавишные выключатели Werkel»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Розетки и выключатели Werkel › Выключатели Werkel › Двухклавишные выключатели Werkel
-- Перелинковка: [Проходные выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel); [Трёхклавишные](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel); [Одноклавишные](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/odnoklavishnye_vyklyuchateli_werkel); [Статья: как подключить двухклавишный выключатель](https://barbax.ru/blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel)
+- Перелинковка: [Проходные выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel); [Трёхклавишные](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/tryohklavishnyj_vyklyuchatel_werkel); [Одноклавишные](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/odnoklavishnye_vyklyuchateli_werkel); [Статья: как подключить двухклавишный выключатель](https://barbax.ru/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel)
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
@@ -1526,7 +1526,7 @@ Barbax — специализированный интернет-магазин 
 - ЧПУ: оставить `/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Проходные выключатели Werkel»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Розетки и выключатели Werkel › Выключатели Werkel › Проходные выключатели Werkel
-- Перелинковка: [Перекрёстные выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli); [Статья: как подключить проходной выключатель](https://barbax.ru/blog/kak-podklyuchit-prohodnoj-vyklyuchatel); [Выключатели с подсветкой](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/vyklyuchateli_s_podsvetkoj); [Рамки Werkel](https://barbax.ru/ramki_werkel)
+- Перелинковка: [Перекрёстные выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli); [Статья: как подключить проходной выключатель](https://barbax.ru/kak-podklyuchit-prohodnoj-vyklyuchatel); [Выключатели с подсветкой](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/vyklyuchateli_s_podsvetkoj); [Рамки Werkel](https://barbax.ru/ramki_werkel)
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
@@ -1616,7 +1616,7 @@ Barbax — специализированный интернет-магазин 
 - ЧПУ: оставить `/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Перекрёстные выключатели Werkel»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Розетки и выключатели Werkel › Выключатели Werkel › Перекрёстные выключатели Werkel
-- Перелинковка: [Проходные выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel); [Статья: схема проходного и перекрёстного выключателя](https://barbax.ru/blog/kak-podklyuchit-prohodnoj-vyklyuchatel); [Все выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel)
+- Перелинковка: [Проходные выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel); [Статья: схема проходного и перекрёстного выключателя](https://barbax.ru/kak-podklyuchit-prohodnoj-vyklyuchatel); [Все выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/vyklyuchateli-werkel)
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
@@ -2318,7 +2318,7 @@ Barbax — специализированный интернет-магазин 
 - ЧПУ: оставить `/rozetki_i_vyklyuchateli/montazhnye_korobki_werkel` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Монтажные коробки Werkel»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Розетки и выключатели Werkel › Монтажные коробки Werkel
-- Перелинковка: [Розетки](https://barbax.ru/rozetki_i_vyklyuchateli/rozetki_werkel); [Рамки](https://barbax.ru/ramki_werkel); [Статья: как собрать розеточный блок](https://barbax.ru/blog/kak-vybrat-ramku-werkel)
+- Перелинковка: [Розетки](https://barbax.ru/rozetki_i_vyklyuchateli/rozetki_werkel); [Рамки](https://barbax.ru/ramki_werkel); [Статья: как собрать розеточный блок](https://barbax.ru/kak-vybrat-ramku-werkel)
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
@@ -2751,7 +2751,7 @@ Stark, Snabb, Snabb Basic, Stream, Fiore и Hammer — практичные пл
 - ЧПУ: оставить `/termoregulyatory_werkel` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Терморегуляторы Werkel для тёплого пола»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Терморегуляторы Werkel для тёплого пола
-- Перелинковка: [Механические](https://barbax.ru/termoregulyatory_werkel/termoregulyatory_werkel_mekhanicheskie); [Программируемые](https://barbax.ru/termoregulyatory_werkel/programmiruemye_termoregulyatory); [Сенсорные](https://barbax.ru/termoregulyatory_werkel/termoregulyator-senser); [Умные Wi-Fi](https://barbax.ru/termoregulyatory_werkel/umnye_termoregulyatory_werkel); [Статья: как выбрать терморегулятор](https://barbax.ru/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola); [Рамки Werkel](https://barbax.ru/ramki_werkel)
+- Перелинковка: [Механические](https://barbax.ru/termoregulyatory_werkel/termoregulyatory_werkel_mekhanicheskie); [Программируемые](https://barbax.ru/termoregulyatory_werkel/programmiruemye_termoregulyatory); [Сенсорные](https://barbax.ru/termoregulyatory_werkel/termoregulyator-senser); [Умные Wi-Fi](https://barbax.ru/termoregulyatory_werkel/umnye_termoregulyatory_werkel); [Статья: как выбрать терморегулятор](https://barbax.ru/kak-vybrat-termoregulyator-dlya-teplogo-pola); [Рамки Werkel](https://barbax.ru/ramki_werkel)
 - Быстрые ссылки Яндекса (короткие названия пунктов меню/плиток): Механические, Программируемые, Сенсорные, Умные
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
@@ -3105,7 +3105,7 @@ Stark, Snabb, Snabb Basic, Stream, Fiore и Hammer — практичные пл
 - ЧПУ: оставить `/termoregulyatory_werkel/umnye_termoregulyatory_werkel` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Умные терморегуляторы Werkel с Wi-Fi»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Терморегуляторы Werkel для тёплого пола › Умные терморегуляторы Werkel с Wi-Fi
-- Перелинковка: [Сенсорные терморегуляторы](https://barbax.ru/termoregulyatory_werkel/termoregulyator-senser); [Все терморегуляторы](https://barbax.ru/termoregulyatory_werkel); [Статья: как выбрать терморегулятор](https://barbax.ru/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola)
+- Перелинковка: [Сенсорные терморегуляторы](https://barbax.ru/termoregulyatory_werkel/termoregulyator-senser); [Все терморегуляторы](https://barbax.ru/termoregulyatory_werkel); [Статья: как выбрать терморегулятор](https://barbax.ru/kak-vybrat-termoregulyator-dlya-teplogo-pola)
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
@@ -3194,7 +3194,7 @@ Stark, Snabb, Snabb Basic, Stream, Fiore и Hammer — практичные пл
 - ЧПУ: оставить `/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Накладные розетки и выключатели Werkel»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Розетки и выключатели Werkel › Накладные розетки и выключатели Werkel
-- Перелинковка: [Ретро-розетки](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro); [Ретро-выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/vyklyuchateli_nakladnogo_montazha_werkel/vyklyuchatel_retro_werkel); [Кабель в стиле ретро](https://barbax.ru/kabel_retro); [Аксессуары](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha); [Статья: ретро-проводка в деревянном доме](https://barbax.ru/blog/retro-provodka-v-derevyannom-dome)
+- Перелинковка: [Ретро-розетки](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro); [Ретро-выключатели](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/vyklyuchateli_nakladnogo_montazha_werkel/vyklyuchatel_retro_werkel); [Кабель в стиле ретро](https://barbax.ru/kabel_retro); [Аксессуары](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha); [Статья: ретро-проводка в деревянном доме](https://barbax.ru/retro-provodka-v-derevyannom-dome)
 - Быстрые ссылки Яндекса (короткие названия пунктов меню/плиток): Ретро-розетки, Ретро-выключатели, Кабель, Аксессуары
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
@@ -3959,7 +3959,7 @@ Stark, Snabb, Snabb Basic, Stream, Fiore и Hammer — практичные пл
 - ЧПУ: оставить `/kabel_retro` (адрес уже читаемый; смена без необходимости обнуляет накопленные сигналы)
 - Alt для баннера/обложки раздела: «Ретро-кабель витой Werkel»; alt миниатюр товаров = название товара (без «купить»)
 - Хлебные крошки: Главная › Ретро-кабель витой Werkel
-- Перелинковка: [Изоляторы и аксессуары](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha); [Ретро-розетки](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro); [Винтажная коллекция](https://barbax.ru/vintage-werkel); [Статья: ретро-проводка в деревянном доме](https://barbax.ru/blog/retro-provodka-v-derevyannom-dome)
+- Перелинковка: [Изоляторы и аксессуары](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha); [Ретро-розетки](https://barbax.ru/rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/rozetki_nakladnogo_montazha_werkel/rozetki_werkel_retro); [Винтажная коллекция](https://barbax.ru/vintage-werkel); [Статья: ретро-проводка в деревянном доме](https://barbax.ru/retro-provodka-v-derevyannom-dome)
 - Сниппет: цена «от …» и число моделей в description; блок FAQ на странице даёт материал для ответов Алисы; название раздела в меню — короткое, как в H1 без бренда (основа для быстрых ссылок).
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
@@ -12073,7 +12073,7 @@ Stream подходит для современных интерьеров с м
 
 **JSON-LD** (CollectionPage + ItemList — первые 10 товаров, полный список формирует OCMOD; BreadcrumbList; FAQPage — по желанию)
 ```json
-{"@context":"https://schema.org","@type":"CollectionPage","name":"Акустические розетки Werkel","url":"https://barbax.ru/rozetki_i_vyklyuchateli/rozetki_werkel/tip-izdelija/rozetka-akusticheskaja","description":"Акустические розетки Werkel: 14 моделей в разных цветах, подходят ко всем рамкам Werkel. Доставка по всей России.","isPartOf":{"@type":"WebSite","name":"Barbax","url":"https://barbax.ru/"},"mainEntity":{"@type":"ItemList","numberOfItems":14,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://barbax.ru/w1185001-akusticheskaya-rozetka-belyj-1403","name":"Акустическая розетка Werkel (белый)"},{"@type":"ListItem","position":2,"url":"https://barbax.ru/w1185001-akusticheskaya-rozetka-belyj","name":"Акустическая розетка Werkel (белый)"},{"@type":"ListItem","position":3,"url":"https://barbax.ru/w1185003-akusticheskaya-rozetka-slonovaya-kost","name":"Акустическая розетка Werkel (слоновая кость)"},{"@type":"ListItem","position":4,"url":"https://barbax.ru/w1185004-akusticheskaya-rozetka-grafit-riflenyj","name":"Акустическая розетка Werkel (графит рифленый)"},{"@type":"ListItem","position":5,"url":"https://barbax.ru/w1185006-akusticheskaya-rozetka-serebryanyj","name":"Акустическая розетка Werkel (серебряный)"},{"@type":"ListItem","position":6,"url":"https://barbax.ru/w1185008-akusticheskaya-rozetka-chernyj-matovyj","name":"Акустическая розетка Werkel (черный матовый)"},{"@type":"ListItem","position":7,"url":"https://barbax.ru/w1185009-akusticheskaya-rozetka-cerebryanyj-riflenyj","name":"Акустическая розетка Werkel (cеребряный рифленый)"},{"@type":"ListItem","position":8,"url":"https://barbax.ru/w1185010-akusticheskaya-rozetka-shampan-riflenyj","name":"Акустическая розетка Werkel (шампань рифленый)"},{"@type":"ListItem","position":9,"url":"https://barbax.ru/w1185011-akusticheskaya-rozetka-shampan","name":"Акустическая розетка Werkel (шампань)"},{"@type":"ListItem","position":10,"url":"https://barbax.ru/w1285001-akusticheskaya-rozetka-hammer-belyj","name":"Акустическая розетка Werkel (hammer белый)"}]}}
+{"@context":"https://schema.org","@type":"CollectionPage","name":"Акустические розетки Werkel","url":"https://barbax.ru/rozetki_i_vyklyuchateli/rozetki_werkel/tip-izdelija/rozetka-akusticheskaja","description":"Акустические розетки Werkel: 14 моделей в разных цветах, подходят ко всем рамкам Werkel. Доставка по всей России.","isPartOf":{"@type":"WebSite","name":"Barbax","url":"https://barbax.ru/"},"mainEntity":{"@type":"ItemList","numberOfItems":14,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://barbax.ru/w1185001-akusticheskaya-rozetka-belyj","name":"Акустическая розетка Werkel (белый)"},{"@type":"ListItem","position":2,"url":"https://barbax.ru/w1185001-akusticheskaya-rozetka-belyj-1403","name":"Акустическая розетка Werkel (белый)"},{"@type":"ListItem","position":3,"url":"https://barbax.ru/w1185003-akusticheskaya-rozetka-slonovaya-kost","name":"Акустическая розетка Werkel (слоновая кость)"},{"@type":"ListItem","position":4,"url":"https://barbax.ru/w1185004-akusticheskaya-rozetka-grafit-riflenyj","name":"Акустическая розетка Werkel (графит рифленый)"},{"@type":"ListItem","position":5,"url":"https://barbax.ru/w1185006-akusticheskaya-rozetka-serebryanyj","name":"Акустическая розетка Werkel (серебряный)"},{"@type":"ListItem","position":6,"url":"https://barbax.ru/w1185008-akusticheskaya-rozetka-chernyj-matovyj","name":"Акустическая розетка Werkel (черный матовый)"},{"@type":"ListItem","position":7,"url":"https://barbax.ru/w1185009-akusticheskaya-rozetka-cerebryanyj-riflenyj","name":"Акустическая розетка Werkel (cеребряный рифленый)"},{"@type":"ListItem","position":8,"url":"https://barbax.ru/w1185010-akusticheskaya-rozetka-shampan-riflenyj","name":"Акустическая розетка Werkel (шампань рифленый)"},{"@type":"ListItem","position":9,"url":"https://barbax.ru/w1185011-akusticheskaya-rozetka-shampan","name":"Акустическая розетка Werkel (шампань)"},{"@type":"ListItem","position":10,"url":"https://barbax.ru/w1285001-akusticheskaya-rozetka-hammer-belyj","name":"Акустическая розетка Werkel (hammer белый)"}]}}
 ```
 ```json
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://barbax.ru/"},{"@type":"ListItem","position":2,"name":"Розетки и выключатели Werkel","item":"https://barbax.ru/rozetki_i_vyklyuchateli"},{"@type":"ListItem","position":3,"name":"Розетки Werkel","item":"https://barbax.ru/rozetki_i_vyklyuchateli/rozetki_werkel"},{"@type":"ListItem","position":4,"name":"Акустические розетки Werkel","item":"https://barbax.ru/rozetki_i_vyklyuchateli/rozetki_werkel/tip-izdelija/rozetka-akusticheskaja"}]}
@@ -12508,7 +12508,7 @@ Stream подходит для современных интерьеров с м
 - Проблемы: title длиннее 70 символов (75); description длиннее 160 символов (208); заполнен meta keywords (не используется поисковиками, раскрывает ключи конкурентам)
 
 **Новые мета-теги**
-- Title (53): О магазине Barbax — интернет-магазин продукции Werkel
+- Title (66): О магазине Barbax — интернет-магазин розеток и выключателей Werkel
 - Description (158): Barbax — интернет-магазин электроустановочных изделий Werkel: розетки, выключатели, рамки, терморегуляторы. Реквизиты, контакты, гарантии, доставка по России.
 - H1: О магазине Barbax
 - Структура: H2: Что мы делаем → H2: Как с нами связаться → H2: Реквизиты → H2: Гарантии → H2: Почему нам доверяют
@@ -12573,7 +12573,7 @@ Barbax — интернет-магазин, специализирующийся
 - Проблемы: description обрезан на полуслове; заполнен meta keywords (не используется поисковиками, раскрывает ключи конкурентам)
 
 **Новые мета-теги**
-- Title (58): Оплата и доставка — Barbax, доставка Werkel по всей России
+- Title (69): Оплата и доставка: курьер по Москве, доставка по всей России | Barbax
 - Description (159): Доставка по Москве от 390 ₽, бесплатно от 5 000 ₽ в пределах МКАД; в регионы бесплатно от 15 000 ₽. Самовывоз. Оплата картой, наличными, электронными деньгами.
 - H1: Оплата и доставка
 - Структура: H2: Доставка по Москве и области → H2: Доставка по России → H2: Самовывоз → H2: Способы оплаты → H2: Сроки → H2: Возврат
@@ -12645,7 +12645,7 @@ Barbax — интернет-магазин, специализирующийся
 - Проблемы: description пустой; нет H1
 
 **Новые мета-теги**
-- Title (50): Контакты интернет-магазина Barbax — телефон, адрес
+- Title (67): Контакты магазина Barbax: телефон, email, адрес самовывоза в Москве
 - Description (136): Контакты Barbax: +7 (495) 532-30-66, Info@barbax.ru, Москва, ул. Люблинская, 141. Консультации по подбору розеток и выключателей Werkel.
 - H1: Контакты
 - Структура: H2: Как добраться → H2: Реквизиты → H2: Форма обратной связи
@@ -12850,7 +12850,7 @@ Email: Info@barbax.ru
 - Проблемы: description длиннее 160 символов (241); заполнен meta keywords (не используется поисковиками, раскрывает ключи конкурентам)
 
 **Новые мета-теги**
-- Title (36): Политика конфиденциальности — Barbax
+- Title (64): Политика конфиденциальности интернет-магазина Barbax — barbax.ru
 - Description (88): Политика обработки персональных данных интернет-магазина Barbax в соответствии с 152-ФЗ.
 - H1: Политика конфиденциальности
 
@@ -12888,7 +12888,7 @@ Email: Info@barbax.ru
 - Проблемы: description обрезан на полуслове; заполнен meta keywords (не используется поисковиками, раскрывает ключи конкурентам); H1 совпадает с title — упущена возможность расширить семантику
 
 **Новые мета-теги**
-- Title (39): Политика безопасности платежей — Barbax
+- Title (70): Политика безопасности платежей картой онлайн — интернет-магазин Barbax
 - Description (68): Как защищены платежи банковскими картами в интернет-магазине Barbax.
 - H1: Политика безопасности
 
@@ -64281,7 +64281,7 @@ Email: Info@barbax.ru
 
 ### 6.2. ЧПУ (SeoPro)
 - Текущая схема хорошая: товары — плоские адреса `/<товар>`, категории — вложенные (`/ramki_werkel/ramki_favorit/favorit-chernyj`). Менять действующие адреса **не нужно** — даже ради дефисов вместо подчёркиваний: Google лишь рекомендует дефисы (https://developers.google.com/search/docs/crawling-indexing/url-structure), а смена URL всего каталога временно обнулит накопленные сигналы.
-- Для **новых** страниц использовать латиницу, дефисы, нижний регистр, без дат и служебных слов: `/blog/kak-vybrat-ramku-werkel`.
+- Для **новых** страниц использовать латиницу, дефисы, нижний регистр, без дат и служебных слов: `/kak-vybrat-ramku-werkel`.
 - В SeoPro оставить режим «короткие пути для товаров» — это уже исключает дубли товара в разных категориях. Хлебные крошки товара при этом нужно формировать от «главной» категории товара (поле «Главная категория» в карточке), а не от пути, по которому пришёл пользователь: при обходе крошки товара зависели от раздела (405 карточек имели укороченную цепочку «Главная → Розетки и выключатели»).
 - Адреса с `index.php?route=product/category&path=…` отдают 200 и дублируют категории (пример: `index.php?route=product/category&path=24_159_181` — 200, 0 товаров). Нужен 301 на ЧПУ категории или 404; ссылки в шаблоне заменить на ЧПУ.
 
@@ -64427,6 +64427,8 @@ Sitemap: https://barbax.ru/sitemap.xml
 
 Правила: Title ≤ 60–70 символов, бренд Barbax — в конце («Добавляйте ваш бренд в title» — https://yandex.ru/support/webmaster/ru/search-results/title); Description ≤ 150–160 символов, уникальный, с ценой и доставкой («цену товара, его цвет, город доставки» — https://yandex.ru/support/webmaster/ru/indexing-options/description). `meta keywords` — очистить во всех шаблонах.
 
+В пакете `deploy/` это уже сделано без модулей: у всех 1089 товаров и 134 разделов мета заполнены вручную (`sql/02–03`), а для карточек, которые появятся позже с пустыми `meta_title`/`meta_description`, событие `barbax_seo` (`seo.php`, `metaTemplate()`) подставляет «{название} Werkel {артикул} — купить в Barbax» и описание до 160 символов с артикулом и доставкой по России. Цену и наличие в шаблон события не добавлено: они меняются чаще, чем Яндекс переобходит страницу.
+
 ### 6.8. Микроразметка (JSON-LD) — как внедрить в ocStore 3.0.3.7
 - **Товар.** Сейчас на карточках уже есть `BreadcrumbList` и `Product` (вероятно, из темы Unishop2). Добавить/проверить в `Offer`: `price`, `priceCurrency: RUB`, `availability`, `url`, `itemCondition`; убрать `aggregateRating`, пока нет отзывов (у всех 1089 товаров 0 отзывов — разметка без видимых отзывов нарушает правила). Готовые JSON-LD для каждого товара — в разделе 5.
 - **Категории.** `CollectionPage` + `ItemList` (ссылки на товары страницы) + `BreadcrumbList`. Для Яндекса на списках товаров используется `OfferCatalog`; продуктовый сниппет на странице со списком не формируется («Если страница содержит разные товары, структурированные сниппеты не формируются» — https://yandex.ru/support/webmaster/ru/supported-schemas/goods-prices). Карусель Google для товаров по ItemList не поддерживается (https://developers.google.com/search/docs/appearance/structured-data/carousel) — разметка списка нужна для понимания структуры, не для «звёздочек».
@@ -64556,19 +64558,19 @@ Redirect 301 /2023-03-31_21-07-57 https://barbax.ru/
 
 ## 8. План блога (информационный трафик)
 
-Модуль блога сейчас отдаёт 500 (`index.php?route=blog/latest`) — до его починки статьи можно публиковать как информационные страницы ocStore с ЧПУ `/blog/<slug>` (SeoPro позволяет такой ключ). Каждая статья закрывает информационный кластер из семантического ядра и ссылается на 2–4 категории (перелинковка «статья → категория»), что не создаёт каннибализации: у статей информационный интент, у категорий — коммерческий.
+Модуль блога сейчас отдаёт 500 (`index.php?route=blog/latest`) — поэтому статьи публикуются как информационные страницы ocStore с ЧПУ без префикса, например `/kak-vybrat-ramku-werkel` (`deploy/sql/05_articles.sql`): так адрес не зависит от сломанного модуля и не попадёт под `Disallow: /*route=blog/`. Каждая статья закрывает информационный кластер из семантического ядра и ссылается на 2–4 категории (перелинковка «статья → категория»), что не создаёт каннибализации: у статей информационный интент, у категорий — коммерческий.
 
 | Статья (URL) | Ключи | Ссылки на разделы |
 |---|---|---|
-| как подключить проходной выключатель (`/blog/kak-podklyuchit-prohodnoj-vyklyuchatel`) | как подключить проходной выключатель; схема проходного выключателя с двух мест; проходной выключатель схема подключения; схема подключения перекрестного выключателя | /rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel, /rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli |
-| как подключить двухклавишный выключатель (`/blog/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel`) | как подключить двухклавишный выключатель; схема двухклавишного выключателя | /rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_werkel, /ramki_werkel |
-| как выбрать терморегулятор для тёплого пола (`/blog/kak-vybrat-termoregulyator-dlya-teplogo-pola`) | как выбрать терморегулятор для теплого пола; какой терморегулятор лучше для теплого пола; как подключить терморегулятор теплого пола; датчик температуры теплого пола | /termoregulyatory_werkel, /termoregulyatory_werkel/umnye_termoregulyatory_werkel |
-| как выбрать рамку и собрать розеточный блок (`/blog/kak-vybrat-ramku-werkel`) | как выбрать рамку для розеток; как собрать блок розеток в одну рамку; расстояние между подрозетниками 71 мм; как установить рамку на розетку | /ramki_werkel, /ramki_werkel/ramki_favorit |
-| как разобрать розетку и выключатель Werkel (`/blog/kak-razobrat-rozetku-werkel`) | как снять рамку werkel; как разобрать выключатель werkel | /rozetki_i_vyklyuchateli/rozetki_werkel, /rozetki_i_vyklyuchateli/vyklyuchateli-werkel |
-| ретро-проводка в деревянном доме (`/blog/retro-provodka-v-derevyannom-dome`) | ретро проводка своими руками; монтаж ретро проводки на изоляторах | /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel, /kabel_retro, /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha |
-| высота установки розеток и выключателей (`/blog/vysota-ustanovki-rozetok`) | на какой высоте устанавливать розетки; высота выключателя от пола | /rozetki_i_vyklyuchateli/rozetki_werkel, /rozetki_i_vyklyuchateli/vyklyuchateli-werkel |
-| Werkel — чей бренд и где производится (`/blog/werkel-chej-brend`) | werkel какая страна; werkel или schneider; werkel или legrand | /, /ramki_werkel |
-| USB-розетка — что выбрать (`/blog/kak-vybrat-usb-rozetku`) | какую usb розетку выбрать; розетка с usb type c мощность | /rozetki_i_vyklyuchateli/rozetki_werkel |
+| как подключить проходной выключатель (`/kak-podklyuchit-prohodnoj-vyklyuchatel`) | как подключить проходной выключатель; схема проходного выключателя с двух мест; проходной выключатель схема подключения; схема подключения перекрестного выключателя | /rozetki_i_vyklyuchateli/vyklyuchateli-werkel/prohodnye_vyklyuchateli_werkel, /rozetki_i_vyklyuchateli/vyklyuchateli-werkel/perekrestnye_vyklyuchateli |
+| как подключить двухклавишный выключатель (`/kak-podklyuchit-dvuhklavishnyj-vyklyuchatel`) | как подключить двухклавишный выключатель; схема двухклавишного выключателя | /rozetki_i_vyklyuchateli/vyklyuchateli-werkel/dvuhklavishnye_vyklyuchateli_werkel, /ramki_werkel |
+| как выбрать терморегулятор для тёплого пола (`/kak-vybrat-termoregulyator-dlya-teplogo-pola`) | как выбрать терморегулятор для теплого пола; какой терморегулятор лучше для теплого пола; как подключить терморегулятор теплого пола; датчик температуры теплого пола | /termoregulyatory_werkel, /termoregulyatory_werkel/umnye_termoregulyatory_werkel |
+| как выбрать рамку и собрать розеточный блок (`/kak-vybrat-ramku-werkel`) | как выбрать рамку для розеток; как собрать блок розеток в одну рамку; расстояние между подрозетниками 71 мм; как установить рамку на розетку | /ramki_werkel, /ramki_werkel/ramki_favorit |
+| как разобрать розетку и выключатель Werkel (`/kak-razobrat-rozetku-werkel`) | как снять рамку werkel; как разобрать выключатель werkel | /rozetki_i_vyklyuchateli/rozetki_werkel, /rozetki_i_vyklyuchateli/vyklyuchateli-werkel |
+| ретро-проводка в деревянном доме (`/retro-provodka-v-derevyannom-dome`) | ретро проводка своими руками; монтаж ретро проводки на изоляторах | /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel, /kabel_retro, /rozetki_i_vyklyuchateli/nakladnye_rozetki_i_vyklyuchateli_werkel/aksessuary_dlya_nakladnogo_montazha |
+| высота установки розеток и выключателей (`/vysota-ustanovki-rozetok`) | на какой высоте устанавливать розетки; высота выключателя от пола | /rozetki_i_vyklyuchateli/rozetki_werkel, /rozetki_i_vyklyuchateli/vyklyuchateli-werkel |
+| Werkel — чей бренд и где производится (`/werkel-chej-brend`) | werkel какая страна; werkel или schneider; werkel или legrand | /, /ramki_werkel |
+| USB-розетка — что выбрать (`/kak-vybrat-usb-rozetku`) | какую usb розетку выбрать; розетка с usb type c мощность | /rozetki_i_vyklyuchateli/rozetki_werkel |
 
 
 Формат каждой статьи: 4 000–8 000 знаков, схема/фото, таблица, блок «Что понадобится» со ссылками на товары, FAQ из 3–5 вопросов, автор и дата. Периодичность — 2 статьи в месяц; после первых 9 — темы из запросов в отчёте «Поисковые запросы» Вебмастера.
@@ -64608,8 +64610,8 @@ Redirect 301 /2023-03-31_21-07-57 https://barbax.ru/
 | Яндекс | [Недобросовестные действия](https://yandex.ru/support/webmaster/ru/threat/unfair-actions) | Обман покупателей об условиях продажи — нарушение → не называть сайт «официальным» без оснований. |
 | Яндекс | [Баден-Баден и нарушения на сайте](https://webmaster.yandex.ru/blog/baden-baden-i-narusheniya-na-sayte) | Алгоритм наказывает переоптимизированные тексты → контроль плотности ключей. |
 | Яндекс | [Яндекс и поисковая оптимизация](https://yandex.ru/company/rules/optimization/) | Покупные SEO-ссылки, дорвеи и переоптимизация осуждаются → только white-hat. |
-| Яндекс | [Вордстат](https://yandex.ru/support2/wordstat/ru/) | «Вордстат доступен только авторизованным пользователям» → частоты в ядре даны экспертными диапазонами, требуется проверка в аккаунте. |
-| Яндекс | [Операторы Вордстата](https://yandex.ru/support2/wordstat/ru/content/operators) | Для точной частоты использовать операторы "" и ! → инструкция в «Следующих шагах». |
+| Яндекс | [Вордстат](https://yandex.ru/support2/wordstat/ru/) | Веб-интерфейс доступен только авторизованным пользователям → частоты сняты через API Вордстата (ключ из задачи), см. `keywords_core.csv` и раздел 0 `SEO_AUDIT.md`. |
+| Яндекс | [Операторы Вордстата](https://yandex.ru/support2/wordstat/ru/content/operators) | Точная частота — с операторами "" и ! → колонка `frequency_exact` в `keywords_core.csv` (запрос вида `"!розетки !werkel"`). |
 | Google | [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) | Keyword stuffing, doorway, scaled content abuse → нет дорвеев и массовых шаблонных текстов. |
 | Google | [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) | meta keywords не используется; нет «магического» объёма текста → объём текста подчинён пользе. |
 | Google | [Creating Helpful, Reliable, People-First Content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) | Доверие — главный компонент E-E-A-T → реквизиты, авторы, условия. |
@@ -64640,18 +64642,18 @@ Redirect 301 /2023-03-31_21-07-57 https://barbax.ru/
 | 5 | Один sitemap без дублей, с точным lastmod | модуль sitemap | 1–3 дня | число `<loc>` = числу уникальных |
 | 6 | noindex,follow: `/werkel`, `/werkel-official`, фильтры; 301/404 для `index.php?route=product/category…` | шаблон/модуль | 1–3 дня | Вебмастер → «Проверить URL» |
 | 7 | Self-canonical на категориях и пагинации | OCMOD | 1–3 дня | исходный код страницы |
-| 8 | Title/Description/H1 всех страниц из этого документа | импорт `data/meta_import.csv` или вручную | 1–2 недели | отчёт «Заголовки и описания» |
-| 9 | SEO-тексты категорий, серий, цветов, информационных страниц | админка | 2–4 недели | текст виден без клика на мобильном |
-| 10 | Тексты карточек товаров (замена текущих) | импорт CSV | 2–4 недели | выборочная проверка 20 карточек |
-| 11 | JSON-LD (OCMOD), удаление `aggregateRating` без отзывов | OCMOD | 1 неделя | валидатор Яндекса, Rich Results Test |
+| 8 | Title/Description/H1 всех страниц из этого документа | `deploy.py deploy` (`sql/02–06`); без доступа — импорт `data/meta_import.csv` | 1–2 недели | отчёт «Заголовки и описания» |
+| 9 | SEO-тексты категорий, серий, цветов, информационных страниц | `deploy.py deploy` (`sql/02`, `04`) | 2–4 недели | текст виден без клика на мобильном |
+| 10 | Тексты карточек товаров (замена текущих) | `deploy.py deploy` (`sql/03`) | 2–4 недели | выборочная проверка 20 карточек |
+| 11 | JSON-LD (событие `barbax_seo`): ItemList, FAQPage, Organization/Store; `aggregateRating` не добавлять, пока нет отзывов | OCMOD | 1 неделя | валидатор Яндекса, Rich Results Test |
 | 12 | Реквизиты, «Возврат», «Гарантия», отзывы | админка | 1 неделя | — |
 | 13 | Метрика + e-commerce, Вебмастер, Бизнес, YML-фид | сервисы Яндекса | 1 неделя | данные в отчётах |
 | 14 | PHP 7.4, WebP, lazy-load, кэш | Beget/Unishop2 | 1–2 недели | PageSpeed Insights: LCP/INP/CLS в зелёной зоне |
-| 15 | Проверка частот ядра в Вордстате (с авторизацией), уточнение приоритетов | wordstat.yandex.ru | 1 день | столбец «Частота» заменён точными цифрами |
+| 15 | Обновление частот ядра через API Вордстата раз в квартал (`experiments/seo_audit/ws_collect.py`, `ws_core.py --exact`) | API Вордстата | 1 день | `keywords_core.csv` пересобран, кластеры не пересекаются |
 | 16 | Починить блог, публиковать 2 статьи в месяц | ocStore | постоянно | рост информационного трафика |
 | 17 | Мониторинг: позиции по 50 ключам ВЧ/СЧ, «Удалено: Дубль», ИКС | Вебмастер | ежемесячно | отчёт |
 
-Как уточнить частоты ядра в Вордстате (нужен вход в Яндекс ID): загрузить колонку «Ключ» из `data/semantic_core.csv`, для каждого ключа смотреть точную частоту в формате `"!розетки !werkel"` (оператор `"…"` фиксирует число слов, `!` — форму слова — https://yandex.ru/support2/wordstat/ru/content/operators), регион «Россия», период — последние 30 дней; затем пересортировать кластеры. Если частота ключа < 10 — оставить как вспомогательный (LSI) и не выносить в title.
+Частоты ядра уже сняты через API Вордстата (регион 225 «Россия», последние 30 дней): `frequency` — широкое соответствие, `frequency_exact` — точное (`"!розетки !werkel"`; операторы — https://yandex.ru/support2/wordstat/ru/content/operators). Для обновления: `python3 -I experiments/seo_audit/ws_collect.py`, затем `ws_core.py --exact` (ключ API — только в переменной окружения). Если точная частота ключа < 10 — оставить его вспомогательным (LSI) и не выносить в title.
 
 ## 11. Приложение: контроль качества
 
