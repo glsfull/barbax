@@ -104,6 +104,17 @@ class Quality(unittest.TestCase):
         c = collections.Counter(p['title'] for p in P)
         self.assertEqual([t for t, n in c.items() if n > 1], [])
 
+    def test_h1_unique_in_deploy_package(self):
+        # pages_seo.csv is what the deploy writes; products sharing a name on the site get their SKU appended to H1
+        import csv
+        with open(os.path.join(ROOT, 'pages_seo.csv'), encoding='utf-8') as f:
+            rows = [r for r in csv.DictReader(f)
+                    if not r['robots'].startswith('noindex') and not r['action'].startswith('301')]
+        self.assertGreater(len(rows), 1000)
+        c = collections.Counter(r['h1'] for r in rows)
+        self.assertEqual([t for t, n in c.items() if n > 1], [])
+        self.assertEqual([r['url'] for r in rows if not r['h1'].strip()], [])
+
     def test_descriptions_unique(self):
         c = collections.Counter(p['desc'] for p in P if p.get('desc') and p['desc'] != '—')
         self.assertEqual([t for t, n in c.items() if n > 1], [])

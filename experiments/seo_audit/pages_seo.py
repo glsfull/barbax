@@ -189,6 +189,15 @@ def main():
             return ''
         return '<p>Другие товары раздела: %s.</p>' % ', '.join('<a href="%s%s">%s</a>' % (B, c[0], esc(name_of(c[0]))) for c in cs)
 
+    # products that share a name on the site (different SKUs, e.g. W1154101/W1154201) get the SKU from the source
+    # title appended to H1, so every indexable H1 is unique; the title already ends with the SKU
+    h1_count = collections.Counter(p['h1'] for p in pages if p['kind'] == 'product')
+    for p in pages:
+        if p['kind'] == 'product' and h1_count[p['h1']] > 1:
+            m = re.search(r'\b(W[A-Za-z0-9-]*\d[A-Za-z0-9-]*(?: \(a\d+\))?)\s*$', p['title'])
+            if m:
+                p['h1'] = '%s %s' % (p['h1'], m.group(1))
+
     rows, sql = [], collections.defaultdict(list)
     titles, descs = collections.Counter(), collections.Counter()
 
