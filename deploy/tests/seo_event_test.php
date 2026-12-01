@@ -26,6 +26,7 @@ class StubUrl {
 }
 class StubLog { public function write($m) {} }
 class StubRequest { public $get = array(); }
+class StubResponse { public $out = ''; public function getOutput() { return $this->out; } public function setOutput($o) { $this->out = $o; } }
 
 require __DIR__ . '/../upload/catalog/controller/extension/barbax/seo.php';
 
@@ -37,7 +38,7 @@ function lds($html) {
 }
 
 $req = new StubRequest();
-$reg = array('config' => new StubConfig(), 'url' => new StubUrl(), 'log' => new StubLog(), 'request' => $req);
+$reg = array('config' => new StubConfig(), 'url' => new StubUrl(), 'log' => new StubLog(), 'request' => $req, 'response' => new StubResponse());
 $c = new ControllerExtensionBarbaxSeo($reg);
 $route = 'x';
 
@@ -124,6 +125,31 @@ $req->get = array('route' => 'product/category', 'path' => '59', 'filter_ocfilte
 $data = array('title' => 'Фильтр', 'links' => array(array('href' => 'x', 'rel' => 'canonical')));
 $c->header($route, $data);
 check($data['links'][0]['href'] === 'x', 'filter page keeps its own canonical');
+
+// sitemap: one <url> per address (first = with image), no index.php?route=, no redirected brand pages, home added
+$xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+     . '<url>  <loc>https://barbax.ru/p1</loc>  <image:image><image:loc>i.jpg</image:loc></image:image></url>'
+     . '<url>  <loc>https://barbax.ru/cat</loc>  <priority>0.7</priority></url>'
+     . '<url>  <loc>https://barbax.ru/p1</loc>  <priority>1.0</priority></url>'
+     . '<url>  <loc>https://barbax.ru/index.php?route=product/category&amp;path=24_159_181</loc></url>'
+     . '<url>  <loc>https://barbax.ru/werkel</loc></url><url>  <loc>https://barbax.ru/werkel-official</loc></url>'
+     . '<url>  <loc>https://barbax.ru/o_kompanii</loc></url></urlset>';
+$reg['response']->out = $xml;
+$o = null;
+check($c->sitemap($route, $data, $o) === null, 'sitemap handler returns null');
+$clean = $reg['response']->out;
+preg_match_all('#<loc>(.*?)</loc>#', preg_replace('#<image:loc>.*?</image:loc>#', '', $clean), $m);
+check($m[1] === array('https://barbax.ru/', 'https://barbax.ru/p1', 'https://barbax.ru/cat', 'https://barbax.ru/o_kompanii'), 'sitemap deduplicated: ' . implode(' ', $m[1]));
+check(strpos($clean, '<image:loc>i.jpg</image:loc>') !== false && strpos($clean, '<?xml') === 0 && substr($clean, -9) === '</urlset>', 'sitemap keeps image entry and envelope');
+$dom = new DOMDocument();
+check(@$dom->loadXML(str_replace('<image:', '<x', str_replace('</image:', '</x', $clean))) !== false, 'sitemap is well-formed XML');
+check(ControllerExtensionBarbaxSeo::cleanSitemap('<urlset></urlset>', 'https://barbax.ru/') === '<urlset></urlset>', 'empty sitemap untouched');
+$real = getenv('BARBAX_SITEMAP_SAMPLE');
+if ($real && is_file($real)) {
+	$r = ControllerExtensionBarbaxSeo::cleanSitemap(file_get_contents($real), 'https://barbax.ru/');
+	preg_match_all('#<loc>(.*?)</loc>#', preg_replace('#<image:loc>.*?</image:loc>#', '', $r), $m);
+	check(count($m[1]) === count(array_unique($m[1])), 'real sitemap: ' . count($m[1]) . ' unique addresses');
+}
 
 echo $fail ? "$fail check(s) failed\n" : "all checks passed\n";
 exit($fail ? 1 : 0);

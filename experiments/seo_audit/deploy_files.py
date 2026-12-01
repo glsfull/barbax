@@ -48,6 +48,8 @@ EVENTS = [
     ('catalog/view/product/product/after', 'extension/barbax/seo/product'),
     ('catalog/view/information/information/after', 'extension/barbax/seo/information'),
     ('catalog/view/information/contact/after', 'extension/barbax/seo/contact'),
+    # sitemap.xml: one <url> per address instead of one per category/brand (5 629 -> 1 231 on the 01.12.2026 crawl)
+    ('catalog/controller/extension/feed/google_sitemap/after', 'extension/barbax/seo/sitemap'),
 ]
 
 HTACCESS = '''# BEGIN barbax_seo (issue #3; managed by deploy/deploy.py — edit the source in experiments/seo_audit/deploy_files.py)

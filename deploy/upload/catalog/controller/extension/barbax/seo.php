@@ -13,6 +13,7 @@
  *   catalog/view/product/product/after             -> extension/barbax/seo/product
  *   catalog/view/information/information/after     -> extension/barbax/seo/information
  *   catalog/view/information/contact/after         -> extension/barbax/seo/contact
+ *   catalog/controller/extension/feed/google_sitemap/after -> extension/barbax/seo/sitemap
  *
  * What it does:
  *   - canonical: self-canonical on categories, brands, specials and information pages, including ?page=N
@@ -23,7 +24,11 @@
  *     barbax_seo_route_meta (oc_setting, serialized JSON {"route": {"title":…, "description":…, "h1":…}});
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
- *     Product/Offer/BreadcrumbList are already printed by the Unishop2 theme and are not duplicated.
+ *     Product/Offer/BreadcrumbList are already printed by the Unishop2 theme and are not duplicated;
+ *   - sitemap.xml (stock google_sitemap feed): every product was listed once per category and once per brand
+ *     (5 629 <url> for 1 233 addresses on 01.12.2026). Keeps the first entry of every address (the one with
+ *     the image), drops non-SEO addresses (index.php?route=…, e.g. empty categories without a keyword) and the
+ *     brand pages that .htaccess redirects to the home page, and adds the home page.
  *
  * Every handler returns null so the remaining event handlers keep running.
  * Debug: set BARBAX_SEO_DEBUG=1 in the environment (or define it) to write traces to the ocStore error log.
@@ -35,6 +40,8 @@ class ControllerExtensionBarbaxSeo extends Controller {
 	const COUNTRY = 'RU';
 	const HOURS = 'Mo-Fr 09:00-18:00';
 	const PRICE_RANGE = '₽₽';
+	// addresses answered with 301 by the barbax_seo .htaccess block (deploy_files.REDIRECTS: brand duplicates)
+	const SITEMAP_EXCLUDE = array('/werkel', '/werkel-official');
 
 	private function debug($message) {
 		if (getenv('BARBAX_SEO_DEBUG') === '1' || (defined('BARBAX_SEO_DEBUG') && BARBAX_SEO_DEBUG)) {
@@ -247,6 +254,44 @@ class ControllerExtensionBarbaxSeo extends Controller {
 	}
 
 	// ------------------------------------------------------------------ helpers
+
+	/** controller/extension/feed/google_sitemap/after: one <url> per address, only indexable SEO URLs. */
+	public function sitemap(&$route, &$args, &$output) {
+		$xml = $this->response->getOutput();
+		if (is_string($xml) && $xml !== '') {
+			$this->response->setOutput(self::cleanSitemap($xml, $this->base()));
+		}
+	}
+
+	public static function cleanSitemap($xml, $base) {
+		if (!preg_match_all('#<url>.*?</url>#s', $xml, $m, PREG_OFFSET_CAPTURE) || !$m[0]) {
+			return $xml;
+		}
+		$first = $m[0][0][1];
+		$last = end($m[0]);
+		$head = substr($xml, 0, $first);
+		$tail = substr($xml, $last[1] + strlen($last[0]));
+		$seen = array();
+		$urls = array();
+		$home = rtrim($base, '/') . '/';
+		foreach ($m[0] as $u) {
+			if (!preg_match('#<loc>\s*(.*?)\s*</loc>#s', $u[0], $l)) {
+				continue;
+			}
+			$loc = html_entity_decode($l[1], ENT_QUOTES, 'UTF-8');
+			$path = (string)parse_url($loc, PHP_URL_PATH);
+			if (isset($seen[$loc]) || strpos($loc, '?') !== false || strpos($loc, 'index.php') !== false
+			    || in_array(rtrim($path, '/'), self::SITEMAP_EXCLUDE, true)) {
+				continue;
+			}
+			$seen[$loc] = true;
+			$urls[] = $u[0];
+		}
+		if (!isset($seen[$home])) {
+			array_unshift($urls, '<url>  <loc>' . htmlspecialchars($home, ENT_QUOTES, 'UTF-8') . '</loc>  <changefreq>daily</changefreq>  <priority>1.0</priority></url>');
+		}
+		return $head . implode('', $urls) . $tail;
+	}
 
 	private function address() {
 		return array('@type' => 'PostalAddress', 'streetAddress' => self::STREET, 'addressLocality' => self::CITY,

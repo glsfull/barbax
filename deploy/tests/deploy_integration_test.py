@@ -41,6 +41,8 @@ FTP_PW = secrets.token_hex(12)
 MARKER_HTML = ('<div class="htmlppm"><h1 class="htmlpp">Интернет-магазин электрики, розеток, выключателей,терморегуляторов '
                'и рамок werkel</h1><div class="htmlppt"><p>Старый текст &amp; «кавычки»</p></div></div>')
 
+# number of event handlers in deploy/sql/01_events.sql (generated from deploy_files.EVENTS)
+EVENTS = open(os.path.join(DEPLOY, 'sql', '01_events.sql'), encoding='utf-8').read().count("('barbax_seo', ")
 fails = 0
 
 
@@ -208,7 +210,7 @@ def main(opencart_sql):
         check('CREATE TABLE `oc_product_description`' in dump and "'old'" in dump and man['db']['tables'] > 100, 'database dump')
         check(out.index('backup: database') < out.index('uploaded catalog/controller'), 'backup happens before any change')
 
-        check(db.one("SELECT COUNT(*) FROM oc_event WHERE code = 'barbax_seo' AND status = 1") == '10', '10 events registered')
+        check(db.one("SELECT COUNT(*) FROM oc_event WHERE code = 'barbax_seo' AND status = 1") == str(EVENTS), '%d events registered' % EVENTS)
         check(db.one("SELECT COUNT(*) FROM oc_product_description WHERE product_id > 100000 AND meta_title = 'old'") == '0',
               'all product meta updated')
         check(db.one("SELECT COUNT(*) FROM oc_category_description WHERE category_id > 100000 AND meta_description = 'old'") == '0',
@@ -253,7 +255,7 @@ def main(opencart_sql):
         check(not glob.glob(os.path.join(site_dir, 'barbax_db_tool_*.php')), 'DB tool removed after deploy')
 
         rc, out = run_deploy(env, 'deploy', '--skip-backup')
-        check(rc == 0 and db.one("SELECT COUNT(*) FROM oc_event WHERE code = 'barbax_seo'") == '10'
+        check(rc == 0 and db.one("SELECT COUNT(*) FROM oc_event WHERE code = 'barbax_seo'") == str(EVENTS)
               and open(os.path.join(site_dir, '.htaccess')).read().count('# BEGIN barbax_seo') == 1, 'second deploy is idempotent')
         check(db.one("SELECT COUNT(*) FROM oc_seo_url WHERE keyword LIKE 'kak-%'") == db.one(
             "SELECT COUNT(DISTINCT keyword) FROM oc_seo_url WHERE keyword LIKE 'kak-%'"), 'no duplicated SEO URLs')

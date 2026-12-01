@@ -364,6 +364,11 @@ def verify(site, sample=40):
     ok = text.strip() == want
     bad += not ok
     log(('ok   ' if ok else 'FAIL ') + 'robots.txt matches deploy/upload/robots.txt')
+    st, _, text = http(site + '/sitemap.xml', timeout=120)
+    locs = re.findall(r'<loc>\s*(.*?)\s*</loc>', re.sub(r'<image:image>.*?</image:image>', '', text, flags=re.S))
+    ok = st == 200 and locs and len(locs) == len(set(locs)) and not any('route=' in u for u in locs)
+    bad += not ok
+    log(('ok   ' if ok else 'FAIL ') + 'sitemap.xml: status %s, %d <url>, %d unique, no index.php?route=' % (st, len(locs), len(set(locs))))
     return bad
 
 
