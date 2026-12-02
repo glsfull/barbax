@@ -56,6 +56,20 @@ twice = deploy.merge_htaccess(once, block)
 check(once.startswith(deploy.HT_BEGIN) and 'index.php?_route_' in once, 'block first, ocStore rules kept')
 check(twice == once and twice.count(deploy.HT_BEGIN) == 1, 'merge is idempotent')
 
+# --essential backup: only the files deploy/rollback change, missing ones are skipped
+class FakeSite:
+    root = ''
+    tree = {'.': [('robots.txt', False, 10), ('.htaccess', False, 20), ('catalog', True, 0)]}
+    def path(self, rel):
+        return rel
+    def listdir(self, d):
+        if d not in self.tree:
+            raise deploy.ftplib.error_perm('550 no such directory')
+        return self.tree[d]
+check(deploy.essential_files(FakeSite()) == [('robots.txt', 10), ('.htaccess', 20)], 'essential backup without seo.php')
+FakeSite.tree['catalog/controller/extension/barbax'] = [('seo.php', False, 30)]
+check(deploy.essential_files(FakeSite())[-1] == ('catalog/controller/extension/barbax/seo.php', 30), 'essential backup with seo.php')
+
 # verify(): the live price phrase in product descriptions is refreshed by seo.php and may differ
 plan = 'Розетка W1171701. Цена 5 675 ₽, в наличии. Доставка по России.'
 check(deploy.same_description('Розетка W1171701. Цена 4 990 ₽, под заказ. Доставка по России.', plan), 'live price may differ')

@@ -46,6 +46,7 @@ python3 -I deploy/deploy.py plan            # офлайн: проверить �
 python3 -I deploy/deploy.py check           # вход по FTP, поиск корня сайта, версии PHP/MySQL (без изменений)
 python3 -I deploy/deploy.py backup          # файлы + дамп БД -> backup/YYYY-MM-DD/ (manifest.json с SHA-256)
 python3 -I deploy/deploy.py deploy --dry-run  # бэкап + отчёт, без изменений
+python3 -I deploy/deploy.py deploy --essential  # быстрый бэкап: robots.txt, .htaccess, seo.php и вся БД
 python3 -I deploy/deploy.py deploy          # бэкап, затем seo.php, SQL 01–06, главная, robots.txt, .htaccess, кэш, проверка
 python3 -I deploy/deploy.py verify          # HTTP-проверка живого сайта по pages_seo.csv и sitemap.xml
 python3 -I deploy/deploy.py rollback [--db] [--from YYYY-MM-DD]
@@ -55,6 +56,11 @@ python3 -I deploy/deploy.py rollback [--db] [--from YYYY-MM-DD]
 блок `.htaccess` (если после него главная отдаёт 500 — блок сразу снимается) → очистка кэша ocStore →
 `verify`. `rollback` возвращает `robots.txt`, снимает блок `.htaccess`, удаляет `seo.php` и события; с `--db`
 загружает дамп БД из бэкапа (по умолчанию — самый ранний, сделанный до первого внедрения).
+
+Полный бэкап файлов идёт по FTP примерно 1 файл в секунду: на раннере GitHub за 150 минут скопировано около 6500
+файлов (0,8 ГБ) из всего сайта. Для отката пакета нужны только файлы, которые он меняет, и дамп БД, поэтому через
+GitHub Actions используется `--essential`. Полную копию сайта (картинки, тема, модули) делайте в панели Beget
+(«Резервное копирование»), если она нужна.
 
 Бэкап исключает `image/cache` и `system/storage/cache` (пересоздаются автоматически); `--include-cache` —
 сохранить и их. Папка `backup/` в `.gitignore`: дампы с данными покупателей в репозиторий не попадают.
@@ -96,7 +102,7 @@ python3 -I deploy/deploy.py rollback [--db] [--from YYYY-MM-DD]
 2. На своём компьютере (нужны `gh` и `openssl`):
    ```bash
    export BARBAX_FTP_HOST=dmzacksc.beget.tech BARBAX_FTP_USER='<логин FTP>' BARBAX_FTP_PASS='<пароль FTP>'
-   python3 -I deploy/ci_send_creds.py <RUN_ID> "deploy --dry-run" "deploy --skip-backup"
+   python3 -I deploy/ci_send_creds.py <RUN_ID> "deploy --essential --dry-run" "deploy --skip-backup"
    ```
    Скрипт шифрует `{host, user, password, commands, backup_key}` открытым ключом запуска (RSA-OAEP-SHA256) и
    публикует шифротекст комментарием `barbax-creds run=<RUN_ID> …` в PR. Принимаются только комментарии авторов из
