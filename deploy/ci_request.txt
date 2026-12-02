@@ -1,1 +1,1 @@
-request: 4 (deploy --essential: one H1 per page, seo.php + 2 events)
+request: 5 (check --restore 46822493880: the pre-deploy backup is restored on a fresh runner; the site is not changed)

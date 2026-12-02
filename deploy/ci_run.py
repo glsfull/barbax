@@ -14,6 +14,9 @@ Why: the agent's own server cannot reach the Beget hosting network (TCP time-out
                           secret in the log (::add-mask::), runs `deploy.py <command>` for each requested command, then
                           packs backup/ into a tarball encrypted with backup_key (AES-256-CBC, PBKDF2) for the
                           `barbax-backup-encrypted` artifact. Without backup_key the backup is not uploaded at all.
+                          With `restore` = "<OLD_RUN_ID>:<backup_key of that run>" the runner first downloads the
+                          `barbax-backup-encrypted` artifact of that older run and decrypts it into backup/, so that
+                          `rollback [--db] --from=DATE` works on a fresh runner (it reads backup/DATE/).
 
 The ciphertext in the comment is useless after the run: the private key is deleted with the runner.
 Nothing secret is ever printed: deploy.py itself never prints credentials.
@@ -22,17 +25,23 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
+import urllib.error
 import urllib.request
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 ALLOWED_COMMANDS = ('check', 'backup', 'deploy', 'verify', 'rollback', 'plan')
 ALLOWED_FLAGS = ('--dry-run', '--include-cache', '--skip-backup', '--db', '--essential', '--all')
 TAG = 'barbax-creds'
+ARTIFACT = 'barbax-backup-encrypted'
+RESTORE_RX = r'(\d+):([A-Za-z0-9_-]{20,})'
 
 
 def log(msg):
@@ -130,6 +139,8 @@ def validate(payload):
     for k in ('host', 'user', 'password'):
         if not payload.get(k):
             raise ValueError('missing %s' % k)
+    if payload.get('restore') and not re.fullmatch(RESTORE_RX, payload['restore']):
+        raise ValueError('restore must be "<RUN_ID>:<backup key>"')
     return [c.split() for c in cmds]
 
 
@@ -145,6 +156,74 @@ def pack_backup(backup_root, key, out_path):
                    check=True, env=dict(os.environ, BARBAX_BACKUP_KEY=key))
     os.remove(tmp)
     return os.path.getsize(out_path)
+
+
+def unpack_backup(enc_path, key, backup_root, suffix=None):
+    """Reverse of pack_backup: decrypts the tarball and adds its backup/<DATE>/ folders to backup_root.
+    Returns the restored folder names. An existing folder is never overwritten: the restored copy is skipped,
+    or stored as <DATE><suffix> when a suffix is given."""
+    with tempfile.TemporaryDirectory() as t:
+        tgz = os.path.join(t, 'b.tar.gz')
+        subprocess.run(['openssl', 'enc', '-d', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-in', enc_path,
+                        '-out', tgz, '-pass', 'env:BARBAX_BACKUP_KEY'],
+                       check=True, stderr=subprocess.DEVNULL, env=dict(os.environ, BARBAX_BACKUP_KEY=key))
+        with tarfile.open(tgz) as tf:
+            tf.extractall(os.path.join(t, 'x'), **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
+        src = os.path.join(t, 'x', 'backup')
+        os.makedirs(backup_root, exist_ok=True)
+        done = []
+        for name in sorted(os.listdir(src)):
+            dst = name
+            if os.path.exists(os.path.join(backup_root, dst)) and suffix:
+                dst = name + suffix
+            if name == 'keys' or os.path.exists(os.path.join(backup_root, dst)):
+                continue
+            shutil.move(os.path.join(src, name), os.path.join(backup_root, dst))
+            done.append(dst)
+        return done
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kw):
+        return None
+
+
+def download_artifact(repo, run_id, name, dest):
+    """Downloads the zip of a run artifact. The API answers 302 to a signed storage URL, which must be fetched
+    without the GitHub token (the storage rejects a foreign Authorization header)."""
+    arts = gh_get('https://api.github.com/repos/%s/actions/runs/%s/artifacts?per_page=100' % (repo, run_id))
+    art = [a for a in arts.get('artifacts', []) if a['name'] == name and not a.get('expired')]
+    if not art:
+        raise RuntimeError('run %s has no (unexpired) artifact %s' % (run_id, name))
+    req = urllib.request.Request(art[0]['archive_download_url'], headers={
+        'Accept': 'application/vnd.github+json', 'User-Agent': 'barbax-ci',
+        'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN']})
+    try:
+        r = urllib.request.build_opener(_NoRedirect).open(req, timeout=60)
+    except urllib.error.HTTPError as e:
+        if e.code not in (301, 302, 303, 307, 308):
+            raise
+        r = urllib.request.urlopen(urllib.request.Request(e.headers['Location'], headers={'User-Agent': 'barbax-ci'}),
+                                   timeout=300)
+    with r, open(dest, 'wb') as f:
+        shutil.copyfileobj(r, f)
+
+
+def restore_backup(repo, spec, backup_root):
+    """spec "<RUN_ID>:<key>": the encrypted backup of that run -> backup_root/<DATE>/."""
+    run_id, key = re.fullmatch(RESTORE_RX, spec).groups()
+    with tempfile.TemporaryDirectory() as t:
+        z = os.path.join(t, 'a.zip')
+        download_artifact(repo, run_id, ARTIFACT, z)
+        with zipfile.ZipFile(z) as zf:
+            zf.extract('backup.tar.gz.enc', t)
+        names = unpack_backup(os.path.join(t, 'backup.tar.gz.enc'), key, backup_root)
+    for n in names:
+        db = os.path.join(backup_root, n, 'db.sql')
+        log('restored backup/%s from run %s (db.sql: %s)' % (
+            n, run_id, '%.1f MB' % (os.path.getsize(db) / 1e6) if os.path.exists(db) else 'none'))
+    if not names:
+        log('run %s: nothing new to restore' % run_id)
 
 
 def run(out_dir):
@@ -164,12 +243,17 @@ def run(out_dir):
     for k in ('password', 'user', 'backup_key'):
         if payload.get(k):
             print('::add-mask::%s' % payload[k], flush=True)
+    if payload.get('restore'):
+        print('::add-mask::%s' % payload['restore'].split(':', 1)[-1], flush=True)
     cmds = validate(payload)
     env = dict(os.environ, BARBAX_FTP_HOST=payload['host'], BARBAX_FTP_USER=payload['user'],
                BARBAX_FTP_PASS=payload['password'])
     for k, name in (('root', 'BARBAX_FTP_ROOT'), ('tls', 'BARBAX_FTP_TLS'), ('port', 'BARBAX_FTP_PORT')):
         if payload.get(k):
             env[name] = str(payload[k])
+    backup_root = env.get('BARBAX_BACKUP_DIR') or os.path.join(REPO, 'backup')
+    if payload.get('restore'):
+        restore_backup(repo, payload['restore'], backup_root)
     env.pop('GITHUB_TOKEN', None)
     rc = 0
     for c in cmds:
@@ -179,7 +263,6 @@ def run(out_dir):
         if rc:
             break
     os.makedirs(out_dir, exist_ok=True)
-    backup_root = env.get('BARBAX_BACKUP_DIR') or os.path.join(REPO, 'backup')
     if payload.get('backup_key'):
         size = pack_backup(backup_root, payload['backup_key'], os.path.join(out_dir, 'backup.tar.gz.enc'))
         log('encrypted backup: %.1f MB' % (size / 1e6) if size else 'no backup made in this run')

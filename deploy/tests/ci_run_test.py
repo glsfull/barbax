@@ -49,6 +49,31 @@ def main():
         with tarfile.open(enc + '.tgz') as tf:
             assert 'backup/2026-12-02/db.sql' in tf.getnames()
         assert ci_run.pack_backup(os.path.join(t, 'nothing'), 'k', enc + '2') == 0
+        # restore on a fresh runner: the folder comes back; an existing folder is never overwritten
+        fresh = os.path.join(t, 'runner', 'backup')
+        assert ci_run.unpack_backup(enc, 'secret-key', fresh) == ['2026-12-02']
+        assert open(os.path.join(fresh, '2026-12-02', 'db.sql')).read() == '-- secret customer data\n'
+        open(os.path.join(fresh, '2026-12-02', 'db.sql'), 'w').write('original')
+        assert ci_run.unpack_backup(enc, 'secret-key', fresh) == []
+        assert ci_run.unpack_backup(enc, 'secret-key', fresh, suffix='-run5') == ['2026-12-02-run5']
+        assert open(os.path.join(fresh, '2026-12-02', 'db.sql')).read() == 'original'
+        try:
+            ci_run.unpack_backup(enc, 'wrong-key', os.path.join(t, 'other'))
+            raise AssertionError('wrong key accepted')
+        except subprocess.CalledProcessError:
+            pass
+        # restore spec in the payload
+        key43 = 'Ab_-' * 10 + 'xyz'
+        assert ci_run.validate(dict(payload, restore='46822493880:' + key43))
+        for bad in ('46822493880', 'abc:' + key43, '1:short', '1:' + key43 + ';ls'):
+            try:
+                ci_run.validate(dict(payload, restore=bad))
+            except ValueError:
+                continue
+            raise AssertionError('accepted restore %r' % bad)
+        big = dict(payload, user='u' * 16, password='p' * 24, host='dmzacksc.beget.tech', backup_key=key43,
+                   commands=['rollback --db --from=2026-12-02'], restore='46822493880:' + key43)
+        assert ci_run.encrypt(big, os.path.join(t, 'pub', 'pubkey.pem'))  # fits RSA-3072 OAEP
     print('ci_run tests: ok')
 
 

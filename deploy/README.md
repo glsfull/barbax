@@ -116,6 +116,15 @@ GitHub Actions используется `--essential`. Полную копию �
    gh run download <RUN_ID> --repo glsfull/barbax --name barbax-backup-encrypted --dir /tmp/b
    python3 -I deploy/ci_send_creds.py decrypt-backup <RUN_ID> /tmp/b/backup.tar.gz.enc   # -> backup/YYYY-MM-DD/
    ```
+   Существующая папка не перезаписывается: копия с тем же именем ляжет в `backup/YYYY-MM-DD-run<RUN_ID>/`.
+   Артефакт хранится 90 дней (запуски до 02.12.2026 06:30 UTC — 30 дней).
+5. Откат через Actions. Новый раннер пуст, а `rollback` читает `backup/<дата>/`, поэтому ключ бэкапа нужного запуска
+   передаётся вместе с доступами: раннер скачивает его зашифрованный артефакт, расшифровывает в `backup/` и только
+   потом выполняет команды.
+   ```bash
+   python3 -I deploy/ci_send_creds.py <RUN_ID> --restore 46822493880 "rollback --db --from=2026-12-02"
+   ```
+   46822493880 — запуск, который сделал бэкап до первого внедрения (ключ — `backup/keys/46822493880.key` у оператора).
 
 ## Перед внедрением
 

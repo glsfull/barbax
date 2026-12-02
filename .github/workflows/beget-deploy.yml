@@ -13,6 +13,7 @@ permissions:
   contents: read
   pull-requests: read
   issues: read
+  actions: read  # ci_send_creds.py --restore: the runner downloads the encrypted backup of an older run
 concurrency:
   group: beget-deploy
   cancel-in-progress: false
@@ -43,7 +44,7 @@ jobs:
           name: barbax-backup-encrypted
           path: ci-out/backup.tar.gz.enc
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 90
           compression-level: 0
       - name: Destroy the one-time key
         if: always()

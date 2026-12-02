@@ -4,18 +4,19 @@
 
     export BARBAX_FTP_HOST=... BARBAX_FTP_USER=... BARBAX_FTP_PASS=...
     python3 -I deploy/ci_send_creds.py RUN_ID check deploy        # commands for deploy.py, in order
-    python3 -I deploy/ci_send_creds.py RUN_ID "rollback --db"
+    python3 -I deploy/ci_send_creds.py RUN_ID --restore OLD_RUN_ID "rollback --db --from=2026-12-02"
 
 Downloads the run's one-time public key (artifact `barbax-pubkey`, via `gh`), encrypts the payload and posts it as a
 comment on the PR (`gh pr comment`). A fresh random backup key is stored in backup/keys/<RUN_ID>.key (git-ignored);
 `ci_send_creds.py decrypt-backup RUN_ID FILE` turns the downloaded `barbax-backup-encrypted` artifact back into
-backup/YYYY-MM-DD/. Credentials are read from the environment only and are never printed.
+backup/YYYY-MM-DD/. `--restore OLD_RUN_ID` hands the runner the backup key of an older run (from
+backup/keys/OLD_RUN_ID.key): the runner downloads that run's encrypted backup into its backup/ before the commands, so
+`rollback` works on GitHub Actions too. Credentials are read from the environment only and are never printed.
 """
 import os
 import secrets
 import subprocess
 import sys
-import tarfile
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,12 +35,15 @@ def key_path(run_id):
     return os.path.join(d, '%s.key' % run_id)
 
 
-def send(run_id, commands, repo, pr):
+def send(run_id, commands, repo, pr, restore=None):
     with tempfile.TemporaryDirectory() as t:
         gh('run', 'download', run_id, '--repo', repo, '--name', 'barbax-pubkey', '--dir', t)
         backup_key = secrets.token_urlsafe(32)
         payload = {'host': os.environ['BARBAX_FTP_HOST'], 'user': os.environ['BARBAX_FTP_USER'],
                    'password': os.environ['BARBAX_FTP_PASS'], 'commands': commands, 'backup_key': backup_key}
+        if restore:
+            with open(key_path(restore)) as f:
+                payload['restore'] = '%s:%s' % (restore, f.read().strip())
         for k, name in (('root', 'BARBAX_FTP_ROOT'), ('tls', 'BARBAX_FTP_TLS'), ('port', 'BARBAX_FTP_PORT')):
             if os.environ.get(name):
                 payload[k] = os.environ[name]
@@ -57,13 +61,9 @@ def send(run_id, commands, repo, pr):
 def decrypt_backup(run_id, enc_file):
     with open(key_path(run_id)) as f:
         key = f.read().strip()
-    tmp = enc_file + '.tar.gz'
-    subprocess.run(['openssl', 'enc', '-d', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-in', enc_file,
-                    '-out', tmp, '-pass', 'env:BARBAX_BACKUP_KEY'], check=True, env=dict(os.environ, BARBAX_BACKUP_KEY=key))
-    with tarfile.open(tmp) as t:
-        t.extractall(REPO, filter='data')
-    os.remove(tmp)
-    print('backup restored into %s' % os.path.join(REPO, 'backup'))
+    names = ci_run.unpack_backup(enc_file, key, os.path.join(REPO, 'backup'), suffix='-run%s' % run_id)
+    print('backup restored into %s' % ', '.join(os.path.join(REPO, 'backup', n) for n in names) if names
+          else 'nothing restored: the folders already exist')
 
 
 def main():
@@ -73,7 +73,10 @@ def main():
         decrypt_backup(a[1], a[2])
     elif len(a) >= 2 and a[0].isdigit():
         pr = os.environ.get('BARBAX_PR', '6')
-        send(a[0], a[1:], repo, pr)
+        restore = None
+        if len(a) >= 4 and a[1] == '--restore' and a[2].isdigit():
+            restore, a = a[2], a[:1] + a[3:]
+        send(a[0], a[1:], repo, pr, restore)
     else:
         sys.exit(__doc__)
 
