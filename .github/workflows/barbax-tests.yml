@@ -1,0 +1,37 @@
+name: barbax-tests
+# Offline tests of the SEO package (no access to the site, no credentials):
+# seo.php event handlers on ocStore stubs (PHP 7.3 as on the Beget hosting, and the runner's PHP),
+# deploy.py / ci_run.py helpers, the Wordstat core classifier and keywords_core.csv.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.3', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: PHP syntax of the uploaded controller
+        run: php -l deploy/upload/catalog/controller/extension/barbax/seo.php
+      - name: seo.php event handlers
+        run: php deploy/tests/seo_event_test.php
+      - name: deploy.py and ci_run.py
+        run: python3 -I deploy/tests/deploy_unit_test.py && python3 -I deploy/tests/ci_run_test.py
+      - name: Semantic core
+        working-directory: experiments/seo_audit
+        run: python3 -m unittest test_ws_core
+      - name: Generated deploy files match the generator
+        run: |
+          python3 -I experiments/seo_audit/deploy_files.py >/dev/null
+          git diff --exit-code -- deploy
