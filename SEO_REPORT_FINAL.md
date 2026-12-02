@@ -83,6 +83,10 @@
 | `deploy/tests/deploy_integration_test.py` | MySQL 5.7 + схема ocStore 3.0.3.7 + локальный FTP: бэкап → внедрение дважды → откат | all checks passed, `experiments/logs/deploy_integration_test.log` |
 | `python3 -I experiments/seo_audit/test_quality.py pages.json` | Длины, повторы, плотность, уникальность, ядро | 13 тестов OK |
 | `cd experiments/seo_audit && python3 -m unittest test_ws_core` | Сборка ядра: частоты, кластеры, одна страница на ключ | 13 тестов OK |
+| `python3 -I deploy/tests/ci_run_test.py` | Маршрут GitHub Actions: одноразовый ключ, разбор комментария, список команд, шифрование бэкапа, восстановление бэкапа на раннере (`--restore`) | ok (02.12.2026) |
+
+Те же тесты (кроме интеграционного и `test_quality.py`, которым нужен локальный обход) запускает workflow
+`barbax-tests` на каждый PR: PHP 7.3 (как на хостинге) и 8.3, плюс проверка, что `deploy/` совпадает с генератором.
 
 ## 4. Контроль качества
 
