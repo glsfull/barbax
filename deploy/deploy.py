@@ -23,6 +23,7 @@ Commands:
 Backups exclude image/cache and system/storage/cache (regenerated automatically) unless --include-cache is given.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import datetime
 import ftplib
@@ -266,6 +267,11 @@ class Site:
     # ------------------------------------------------------------ DB tool over HTTPS
 
     def tool_install(self):
+        # a run killed from outside (e.g. a CI time-out) cannot reach tool_remove(): delete such leftovers first
+        for name, is_dir, _ in self.listdir(self.root or '.'):
+            if not is_dir and re.fullmatch(r'barbax_db_tool_[0-9a-f]{16}\.php', name):
+                self.delete(name)
+                log('removed a DB tool left by an interrupted run')
         self.token = secrets.token_hex(32)
         self.tool_name = 'barbax_db_tool_%s.php' % secrets.token_hex(8)
         src = open(os.path.join(HERE, 'tools', 'barbax_db_tool.php'), encoding='utf-8').read()
@@ -328,30 +334,57 @@ def page_meta(text):
             'jsonld': len(re.findall(r'application/ld\+json', text))}
 
 
-def verify(site, sample=40):
-    rows = list(csv.DictReader(open(os.path.join(REPO, 'pages_seo.csv'), encoding='utf-8')))
-    key = [r for r in rows if r['page_type'] not in ('product', 'colour')][:sample]
-    key += [r for r in rows if r['page_type'] in ('product', 'colour')][::max(1, len(rows) // sample)][:sample // 2]
-    bad = 0
-    for r in key:
-        if not r['title'] or 'noindex' in r['robots'] or r['action'].startswith('301'):
-            continue
-        url = re.sub(r'^https?://[^/]+', site, r['url'])
+LIVE_PRICE = re.compile(r'Цена [\d\u00a0\u202f ]+ ₽, [^.]*\.\s*')
+
+
+def same_description(live, planned):
+    """seo.php refreshes "Цена N ₽, <stock>." in product descriptions from the product card, so that phrase
+    may legitimately differ from pages_seo.csv (and disappears when the price is 0 or hidden)."""
+    if live is None or planned is None:
+        return live == planned
+    norm = lambda s: re.sub(r'\s+', ' ', LIVE_PRICE.sub('', s)).strip()
+    return norm(live) == norm(planned)
+
+
+def check_page(site, r):
+    """(url, [errors]) for one row of pages_seo.csv against the live page."""
+    url = re.sub(r'^https?://[^/]+', site, r['url'])
+    st, _, text = http(url)
+    if st == 0:
+        time.sleep(2)
         st, _, text = http(url)
-        m = page_meta(text)
-        errs = []
-        if st != 200:
-            errs.append('status %s' % st)
-        if m['title'] != r['title']:
-            errs.append('title %r' % m['title'])
-        if m['description'] != r['description']:
-            errs.append('description differs')
-        if len(m['h1']) != 1:
-            errs.append('%d H1' % len(m['h1']))
-        if not m['canonical']:
-            errs.append('no canonical')
-        bad += bool(errs)
-        log(('FAIL ' if errs else 'ok   ') + url + ('  ' + '; '.join(errs) if errs else ''))
+    m = page_meta(text)
+    errs = []
+    if st != 200:
+        errs.append('status %s' % st)
+    if m['title'] != r['title']:
+        errs.append('title %r' % m['title'])
+    if not same_description(m['description'], r['description']):
+        errs.append('description %r' % m['description'])
+    if len(m['h1']) != 1:
+        errs.append('%d H1' % len(m['h1']))
+    if not m['canonical']:
+        errs.append('no canonical')
+    return url, errs
+
+
+def verify(site, sample=40, every=False):
+    """Key pages (or every page of pages_seo.csv with every=True) + redirects, robots.txt, sitemap.xml."""
+    rows = list(csv.DictReader(open(os.path.join(REPO, 'pages_seo.csv'), encoding='utf-8')))
+    if every:
+        key = rows
+    else:
+        key = [r for r in rows if r['page_type'] not in ('product', 'colour')][:sample]
+        key += [r for r in rows if r['page_type'] in ('product', 'colour')][::max(1, len(rows) // sample)][:sample // 2]
+    key = [r for r in key if r['title'] and 'noindex' not in r['robots'] and not r['action'].startswith('301')]
+    bad = 0
+    with ThreadPoolExecutor(max_workers=6 if every else 1) as pool:
+        for url, errs in pool.map(lambda r: check_page(site, r), key):
+            bad += bool(errs)
+            if errs or not every:
+                log(('FAIL ' if errs else 'ok   ') + url + ('  ' + '; '.join(errs) if errs else ''))
+    if every:
+        log('pages: %d checked, %d with problems' % (len(key), bad))
     checks = [(site.replace('https://', 'http://') + '/', 301), (site.replace('://', '://www.') + '/', 301),
               (site + '/werkel', 301), (site + '/ramki/snabb', 301), (site + '/robots.txt', 200)]
     for url, want in checks:
@@ -380,12 +413,28 @@ def backup_dir():
     return d
 
 
-def do_backup(site, include_cache=False):
+def essential_files(site):
+    """Only the files deploy/rollback change (robots.txt, .htaccess, seo.php if present) with their sizes."""
+    out = []
+    for rel in ['robots.txt', '.htaccess'] + [dst for _, dst in UPLOADS]:
+        d, n = posixpath.split(rel)
+        try:
+            sizes = {x: size for x, is_dir, size in site.listdir(site.path(d) or '.') if not is_dir}
+        except ftplib.error_perm:
+            continue
+        if n in sizes:
+            out.append((rel, sizes[n]))
+    return out
+
+
+def do_backup(site, include_cache=False, essential=False):
+    """Full copy of the site files (minus caches) + DB dump; essential=True: only the files the deploy changes + DB."""
     d = backup_dir()
     files_dir = os.path.join(d, 'files')
-    manifest = {'site': site.site, 'started': datetime.datetime.now().isoformat(timespec='seconds'), 'files': {}}
+    manifest = {'site': site.site, 'started': datetime.datetime.now().isoformat(timespec='seconds'), 'files': {},
+                'scope': 'essential' if essential else 'full'}
     n = total = 0
-    for rel, size in site.walk(include_cache=include_cache):
+    for rel, size in (essential_files(site) if essential else site.walk(include_cache=include_cache)):
         local = os.path.join(files_dir, *rel.split('/'))
         if not (os.path.exists(local) and os.path.getsize(local) == size):
             os.makedirs(os.path.dirname(local), exist_ok=True)
@@ -457,7 +506,7 @@ def plan():
 
 def deploy(site, args):
     if not args.skip_backup:
-        do_backup(site, args.include_cache)
+        do_backup(site, args.include_cache, args.essential)
     else:
         d = backup_dir()
         m = os.path.join(d, 'manifest.json')
@@ -539,19 +588,22 @@ def main():
     ap.add_argument('command', choices=['plan', 'check', 'backup', 'deploy', 'verify', 'rollback'])
     ap.add_argument('--dry-run', action='store_true', help='deploy: back up and report, change nothing')
     ap.add_argument('--include-cache', action='store_true', help='backup: also image/cache and storage/cache')
+    ap.add_argument('--essential', action='store_true',
+                    help='backup/deploy: back up only robots.txt, .htaccess, seo.php and the database (fast)')
     ap.add_argument('--skip-backup', action='store_true', help='deploy: reuse a complete backup made today')
+    ap.add_argument('--all', action='store_true', help='verify: every page of pages_seo.csv, not a sample')
     ap.add_argument('--db', action='store_true', help='rollback: also restore the database dump')
     ap.add_argument('--from', dest='date', help='rollback: backup folder name (YYYY-MM-DD), default: the oldest')
     args = ap.parse_args()
     if args.command == 'plan':
         sys.exit(1 if plan() else 0)
     if args.command == 'verify':
-        sys.exit(1 if verify(env('BARBAX_SITE', 'https://barbax.ru').rstrip('/')) else 0)
+        sys.exit(1 if verify(env('BARBAX_SITE', 'https://barbax.ru').rstrip('/'), every=args.all) else 0)
     site = Site()
     try:
         site.tool_install()
         if args.command == 'backup':
-            do_backup(site, args.include_cache)
+            do_backup(site, args.include_cache, args.essential)
         elif args.command == 'deploy':
             deploy(site, args)
         elif args.command == 'rollback':

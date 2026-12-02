@@ -8,6 +8,8 @@
  *   catalog/view/information/contact/before        -> extension/barbax/seo/headingBefore
  *   catalog/view/product/special/before            -> extension/barbax/seo/headingBefore
  *   catalog/view/product/category/before           -> extension/barbax/seo/categoryBefore
+ *   catalog/view/product/product/before            -> extension/barbax/seo/modulesBefore
+ *   catalog/view/information/information/before    -> extension/barbax/seo/modulesBefore
  *   catalog/view/common/home/after                 -> extension/barbax/seo/home
  *   catalog/view/product/category/after            -> extension/barbax/seo/category
  *   catalog/view/product/product/after             -> extension/barbax/seo/product
@@ -22,8 +24,11 @@
  *   - noindex,follow on internal search results, compare and the one-brand manufacturer list;
  *   - Title/Description/H1 for pages without their own meta fields (contacts, specials) from the setting
  *     barbax_seo_route_meta (oc_setting, serialized JSON {"route": {"title":…, "description":…, "h1":…}});
+ *   - live price: "Цена N ₽, <stock>." in product meta descriptions is refreshed from the product on every request;
  *   - meta template: products/categories with an empty meta_title or meta_description (cards added after this
  *     package) get "{name} Werkel {SKU} — купить в Barbax" and a description of up to 160 characters (metaTemplate()); hand-written meta from the package always wins;
+ *   - one H1 per page: <h1> inside HTML modules of the layout positions becomes <div class="barbax-h1"> with the
+ *     theme's h1 look (demoteH1(), H1_CSS);
  *   - alt = page H1 for images inside the category/information text that have no alt (4 found by the audit);
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
@@ -171,6 +176,9 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		if (!$row || empty($row['name'])) {
 			return;
 		}
+		if ($type === 'product' && !empty($data['description'])) {
+			$data['description'] = $this->livePrice($data['description'], $row);
+		}
 		$noTitle = trim(isset($row['meta_title']) ? $row['meta_title'] : '') === '';
 		$noDesc = trim(isset($row['meta_description']) ? $row['meta_description'] : '') === '';
 		if (!$noTitle && !$noDesc) {
@@ -186,6 +194,43 @@ class ControllerExtensionBarbaxSeo extends Controller {
 			$data['description'] = htmlspecialchars($desc, ENT_COMPAT, 'UTF-8');
 		}
 		$this->debug('meta template for ' . $route . ': ' . $title);
+	}
+
+	/**
+	 * Product meta descriptions from the package say "Цена 5 675 ₽, в наличии." (values of the crawl on 01.12.2026).
+	 * The phrase is rewritten on every request with the current price (special first, tax as on the product card) and
+	 * stock, so the snippet never shows an outdated price. Other currencies than RUB or hidden prices: the phrase
+	 * is removed instead of showing a wrong value.
+	 */
+	private function livePrice($description, $row) {
+		$price = (float)(!empty($row['special']) ? $row['special'] : (isset($row['price']) ? $row['price'] : 0));
+		if ($price > 0 && $this->config->get('config_tax') && isset($row['tax_class_id'])) {
+			$price = $this->tax->calculate($price, $row['tax_class_id'], true);
+		}
+		$hidden = $this->config->get('config_customer_price') && !$this->customer->isLogged();
+		$rub = in_array((string)$this->config->get('config_currency'), array('', 'RUB', 'RUR'), true);
+		$status = isset($row['stock_status']) ? html_entity_decode($row['stock_status'], ENT_QUOTES, 'UTF-8') : '';
+		$quantity = isset($row['quantity']) ? (int)$row['quantity'] : 0;
+		return self::replacePrice($description, ($hidden || !$rub) ? 0 : $price, $quantity, $status);
+	}
+
+	/** "Цена N ₽, <stock>." -> current values (escaped like ocStore meta); price 0 removes the phrase. */
+	public static function replacePrice($description, $price, $quantity, $status) {
+		$rx = '/Цена [\d\x{00a0}\x{202f} ]+ ₽, [^.]*\.\s*/u';
+		if (!preg_match($rx, $description)) {
+			return $description;
+		}
+		if ($price <= 0) {
+			return trim(preg_replace('/\s{2,}/u', ' ', preg_replace($rx, '', $description)));
+		}
+		$low = mb_strtolower($status, 'UTF-8');
+		if ($quantity > 0 || mb_strpos($low, 'есть') !== false || (mb_strpos($low, 'налич') !== false && mb_strpos($low, 'нет') === false)) {
+			$stock = 'в наличии';
+		} else {
+			$stock = $low !== '' ? $low : 'под заказ';
+		}
+		$phrase = 'Цена ' . number_format(round($price), 0, '', ' ') . ' ₽, ' . htmlspecialchars($stock, ENT_COMPAT, 'UTF-8') . '. ';
+		return rtrim(preg_replace($rx, str_replace(array('\\', '$'), array('\\\\', '\\$'), $phrase), $description, 1));
 	}
 
 	/** view/common/header/before */
@@ -241,12 +286,59 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		return null;
 	}
 
-	/** view/product/category/before: the SEO text is shown only on the first page of a category. */
+	/** view/product/category/before: the SEO text is shown only on the first page of a category; one H1. */
 	public function categoryBefore(&$route, &$data) {
 		if ($this->page() > 1 && isset($data['description'])) {
 			$data['description'] = '';
 		}
+		$this->demoteModules($data);
 		return null;
+	}
+
+	/** view/product/product/before, view/information/information/before: one H1 per page. */
+	public function modulesBefore(&$route, &$data) {
+		$this->demoteModules($data);
+		return null;
+	}
+
+	/**
+	 * HTML modules placed in the layout columns (e.g. «розетки и выключатели h1», «Терморегуляторы низ») use <h1>
+	 * for their own headings, so /ramki_werkel had 10 H1 and /termoregulyatory_werkel 22. The page heading of the
+	 * template stays the only <h1>; module headings become <div class="barbax-h1"> styled like the theme's h1
+	 * (H1_CSS, copied from the Unishop2 rules `h1 {font-size:1.8em; margin:0 0 25px; color:var(--h1-c)}` and the
+	 * max-width 767px variant; Bootstrap's `.h1` is 36px/500 and would change the look).
+	 */
+	const H1_CSS = '.barbax-h1{display:block;font-size:1.8em;font-weight:700;margin:0 0 25px;color:var(--h1-c)}@media (max-width:767px){.barbax-h1{margin:0 0 20px;font-size:1.5em;line-height:1.3}}';
+
+	private function demoteModules(&$data) {
+		$style = false;
+		foreach (array('column_left', 'column_right', 'content_top', 'content_bottom') as $key) {
+			if (!empty($data[$key]) && is_string($data[$key]) && stripos($data[$key], '<h1') !== false) {
+				$n = 0;
+				$html = self::demoteH1($data[$key], $n);
+				if ($n && !$style) {
+					$html = '<style>' . self::H1_CSS . '</style>' . $html;
+					$style = true;
+				}
+				$data[$key] = $html;
+				$this->debug($n . ' module H1 demoted in ' . $key . ' of ' . $this->route());
+			}
+		}
+	}
+
+	/** <h1 attrs>…</h1> -> <div attrs class="barbax-h1 …">…</div>; $count gets the number of replaced headings. */
+	public static function demoteH1($html, &$count = 0) {
+		$count = 0;
+		return preg_replace_callback('#<h1\b([^>]*)>(.*?)</h1\s*>#is', function ($m) use (&$count) {
+			$count++;
+			$attrs = $m[1];
+			if (preg_match('#\bclass\s*=\s*(["\'])(.*?)\1#is', $attrs)) {
+				$attrs = preg_replace('#\bclass\s*=\s*(["\'])(.*?)\1#is', 'class=${1}barbax-h1 ${2}${1}', $attrs, 1);
+			} else {
+				$attrs = ' class="barbax-h1"' . $attrs;
+			}
+			return '<div' . $attrs . '>' . $m[2] . '</div>';
+		}, $html);
 	}
 
 	/** view/common/home/after */
