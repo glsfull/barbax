@@ -1,0 +1,50 @@
+name: beget-deploy
+# Runs deploy/deploy.py from a GitHub-hosted runner (the agent's server cannot reach the Beget network).
+# No credentials are stored in the repository: the run publishes a one-time public key (artifact barbax-pubkey)
+# and waits for `barbax-creds run=<RUN_ID> <ciphertext>` posted by deploy/ci_send_creds.py on the PR.
+# The backup made by deploy.py is uploaded only encrypted with a key that never leaves the operator.
+on:
+  push:
+    branches: ['issue-3-**']
+    paths:
+      - deploy/ci_request.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+concurrency:
+  group: beget-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      BARBAX_ALLOWED_AUTHORS: konard,glsfull
+      BARBAX_WAIT_SECONDS: '900'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests of the deploy package
+        run: python3 -I deploy/tests/deploy_unit_test.py && python3 -I deploy/tests/ci_run_test.py
+      - name: One-time key
+        run: python3 -I deploy/ci_run.py keygen ci-pubkey
+      - uses: actions/upload-artifact@v4
+        with:
+          name: barbax-pubkey
+          path: ci-pubkey/
+          retention-days: 1
+      - name: Wait for encrypted credentials and run deploy.py
+        run: python3 -I deploy/ci_run.py run ci-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: barbax-backup-encrypted
+          path: ci-out/backup.tar.gz.enc
+          if-no-files-found: ignore
+          retention-days: 30
+          compression-level: 0
+      - name: Destroy the one-time key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/barbax-key" backup ci-out

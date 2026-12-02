@@ -1,0 +1,3 @@
+Each change of this file on an issue-3-* branch starts the beget-deploy workflow.
+The commands are chosen in the encrypted PR comment, not here.
+request: 1 (check)
