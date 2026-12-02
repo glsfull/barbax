@@ -1,7 +1,7 @@
 name: barbax-tests
 # Offline tests of the SEO package (no access to the site, no credentials):
 # seo.php event handlers on ocStore stubs (PHP 7.3 as on the Beget hosting, and the runner's PHP),
-# deploy.py / ci_run.py helpers, the Wordstat core classifier and keywords_core.csv.
+# deploy.py / ci_run.py helpers, the Wordstat core classifier and keywords_core.csv, the recrawl lists.
 on:
   pull_request:
   push:
@@ -35,3 +35,9 @@ jobs:
         run: |
           python3 -I experiments/seo_audit/deploy_files.py >/dev/null
           git diff --exit-code -- deploy
+      - name: Recrawl lists match pages_seo.csv
+        run: |
+          python3 -I experiments/recrawl/test_build_lists.py
+          python3 -I experiments/recrawl/build_lists.py
+          git diff --exit-code -- recrawl
+          test -z "$(git status --porcelain -- recrawl)"
