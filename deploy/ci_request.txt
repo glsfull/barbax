@@ -1,1 +1,1 @@
-request: 3 (deploy --essential)
+request: 4 (deploy --essential: one H1 per page, seo.php + 2 events)
