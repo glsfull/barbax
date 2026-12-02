@@ -27,7 +27,8 @@
  *   - live price: "Цена N ₽, <stock>." in product meta descriptions is refreshed from the product on every request;
  *   - meta template: products/categories with an empty meta_title or meta_description (cards added after this
  *     package) get "{name} Werkel {SKU} — купить в Barbax" and a description of up to 160 characters (metaTemplate()); hand-written meta from the package always wins;
- *   - one H1 per page: <h1> inside HTML modules of the layout columns becomes <div class="h1"> (demoteH1());
+ *   - one H1 per page: <h1> inside HTML modules of the layout positions becomes <div class="barbax-h1"> with the
+ *     theme's h1 look (demoteH1(), H1_CSS);
  *   - alt = page H1 for images inside the category/information text that have no alt (4 found by the audit);
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
@@ -303,28 +304,38 @@ class ControllerExtensionBarbaxSeo extends Controller {
 	/**
 	 * HTML modules placed in the layout columns (e.g. «розетки и выключатели h1», «Терморегуляторы низ») use <h1>
 	 * for their own headings, so /ramki_werkel had 10 H1 and /termoregulyatory_werkel 22. The page heading of the
-	 * template stays the only <h1>; module headings become <div class="h1"> (same Bootstrap 3 look, no H1 meaning).
+	 * template stays the only <h1>; module headings become <div class="barbax-h1"> styled like the theme's h1
+	 * (H1_CSS, copied from the Unishop2 rules `h1 {font-size:1.8em; margin:0 0 25px; color:var(--h1-c)}` and the
+	 * max-width 767px variant; Bootstrap's `.h1` is 36px/500 and would change the look).
 	 */
+	const H1_CSS = '.barbax-h1{display:block;font-size:1.8em;font-weight:700;margin:0 0 25px;color:var(--h1-c)}@media (max-width:767px){.barbax-h1{margin:0 0 20px;font-size:1.5em;line-height:1.3}}';
+
 	private function demoteModules(&$data) {
+		$style = false;
 		foreach (array('column_left', 'column_right', 'content_top', 'content_bottom') as $key) {
 			if (!empty($data[$key]) && is_string($data[$key]) && stripos($data[$key], '<h1') !== false) {
 				$n = 0;
-				$data[$key] = self::demoteH1($data[$key], $n);
+				$html = self::demoteH1($data[$key], $n);
+				if ($n && !$style) {
+					$html = '<style>' . self::H1_CSS . '</style>' . $html;
+					$style = true;
+				}
+				$data[$key] = $html;
 				$this->debug($n . ' module H1 demoted in ' . $key . ' of ' . $this->route());
 			}
 		}
 	}
 
-	/** <h1 attrs>…</h1> -> <div attrs class="h1 …">…</div>; $count gets the number of replaced headings. */
+	/** <h1 attrs>…</h1> -> <div attrs class="barbax-h1 …">…</div>; $count gets the number of replaced headings. */
 	public static function demoteH1($html, &$count = 0) {
 		$count = 0;
 		return preg_replace_callback('#<h1\b([^>]*)>(.*?)</h1\s*>#is', function ($m) use (&$count) {
 			$count++;
 			$attrs = $m[1];
 			if (preg_match('#\bclass\s*=\s*(["\'])(.*?)\1#is', $attrs)) {
-				$attrs = preg_replace('#\bclass\s*=\s*(["\'])(.*?)\1#is', 'class=${1}h1 ${2}${1}', $attrs, 1);
+				$attrs = preg_replace('#\bclass\s*=\s*(["\'])(.*?)\1#is', 'class=${1}barbax-h1 ${2}${1}', $attrs, 1);
 			} else {
-				$attrs = ' class="h1"' . $attrs;
+				$attrs = ' class="barbax-h1"' . $attrs;
 			}
 			return '<div' . $attrs . '>' . $m[2] . '</div>';
 		}, $html);

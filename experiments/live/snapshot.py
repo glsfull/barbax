@@ -4,7 +4,7 @@
 
     python3 experiments/live/snapshot.py OUT_DIR URL [URL ...]
 
-For every URL: OUT_DIR/<slug>.png (full page, 1366 px), OUT_DIR/<slug>.html and OUT_DIR/report.json with every <h1>:
+For every URL: OUT_DIR/<slug>.png (full page, 1366 px or --width), OUT_DIR/<slug>.html and OUT_DIR/report.json with every <h1>:
 text, ancestor chain, computed style, and the computed style of the same element rendered as <div class="h1 ...">
 (Bootstrap 3 styles `.h1` like `h1`). With --demote a second screenshot <slug>.demoted.png shows the page with all H1
 except the main heading turned into such divs, and the share of changed pixels is reported (needs Pillow).
@@ -73,15 +73,20 @@ def main():
         k = a.index('--class')
         cls = a[k + 1]
         del a[k:k + 2]
+    width = 1366
+    if '--width' in a:  # viewport width, e.g. 412 for a phone
+        k = a.index('--width')
+        width = int(a[k + 1])
+        del a[k:k + 2]
     a = [x for x in a if x != '--demote']
     out, urls = a[0], a[1:]
     os.makedirs(out, exist_ok=True)
     report = []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_page(viewport={'width': 1366, 'height': 900}, locale='ru-RU')
+        pg = b.new_page(viewport={'width': width, 'height': 900}, locale='ru-RU')
         for url in urls:
-            s = slug(url)
+            s = slug(url) + ('' if width == 1366 else '_w%d' % width)
             pg.goto(url, wait_until='networkidle', timeout=90000)
             pg.wait_for_timeout(1500)
             pg.screenshot(path=os.path.join(out, s + '.png'), full_page=True)

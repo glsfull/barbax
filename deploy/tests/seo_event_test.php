@@ -78,13 +78,15 @@ $cat = array('heading_title' => 'Рамки Werkel', 'description' => '<h1>не 
              'column_left' => '<div class="html"><h1 style="color:red">Розетки</h1><H1 class="title big">Выключатели</h1 ></div>',
              'content_bottom' => "<h1>Тёплый\n<b>пол</b></h1><h10>x</h10><h1x>", 'content_top' => '<h2>ok</h2>', 'column_right' => array());
 $c->categoryBefore($route, $cat);
-check($cat['column_left'] === '<div class="html"><div class="h1" style="color:red">Розетки</div><div class="h1 title big">Выключатели</div></div>', 'demote column_left: ' . $cat['column_left']);
-check($cat['content_bottom'] === "<div class=\"h1\">Тёплый\n<b>пол</b></div><h10>x</h10><h1x>", 'demote multi-line, other tags kept: ' . $cat['content_bottom']);
+$css = '<style>' . ControllerExtensionBarbaxSeo::H1_CSS . '</style>';
+check($cat['column_left'] === $css . '<div class="html"><div class="barbax-h1" style="color:red">Розетки</div><div class="barbax-h1 title big">Выключатели</div></div>', 'demote column_left, style once: ' . $cat['column_left']);
+check($cat['content_bottom'] === "<div class=\"barbax-h1\">Тёплый\n<b>пол</b></div><h10>x</h10><h1x>", 'demote multi-line, other tags kept: ' . $cat['content_bottom']);
+check(ControllerExtensionBarbaxSeo::H1_CSS === file_get_contents(__DIR__ . '/../../experiments/live/barbax_h1.css'), 'H1_CSS = experiments/live/barbax_h1.css (checked on the live pages)');
 check($cat['description'] === '<h1>не трогать</h1>' && $cat['content_top'] === '<h2>ok</h2>' && $cat['column_right'] === array(), 'description and other positions untouched');
 $n = 0;
-check(ControllerExtensionBarbaxSeo::demoteH1("<h1 class='a'>x</h1><h1>y</h1>", $n) === "<div class='h1 a'>x</div><div class=\"h1\">y</div>" && $n === 2, 'demoteH1 count and single quotes');
+check(ControllerExtensionBarbaxSeo::demoteH1("<h1 class='a'>x</h1><h1>y</h1>", $n) === "<div class='barbax-h1 a'>x</div><div class=\"barbax-h1\">y</div>" && $n === 2, 'demoteH1 count and single quotes');
 $prod = array('content_bottom' => '<h1>x</h1>');
-check($c->modulesBefore($route, $prod) === null && $prod['content_bottom'] === '<div class="h1">x</div>', 'modulesBefore on product/information');
+check($c->modulesBefore($route, $prod) === null && $prod['content_bottom'] === $css . '<div class="barbax-h1">x</div>', 'modulesBefore on product/information');
 
 // search: noindex, follow
 $req->get = array('route' => 'product/search', 'search' => 'x');

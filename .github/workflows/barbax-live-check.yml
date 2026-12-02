@@ -29,6 +29,8 @@ jobs:
           grep -v '^#' deploy/live_check.txt | grep -o 'https://[^ ]*' > urls.txt
           opts=$(grep -o '^snapshot-options: .*' deploy/live_check.txt | cut -d' ' -f2- || true)
           python3 experiments/live/snapshot.py shots --demote $opts $(cat urls.txt) 2>&1 | tee snapshot.log
+          mkdir -p shots/mobile
+          python3 experiments/live/snapshot.py shots/mobile --width 412 --demote $opts $(cat urls.txt) 2>&1 | tee -a snapshot.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
