@@ -1,0 +1,341 @@
+{
+  "families": [
+    [
+      "Montserrat, \"Courier New\", sans-serif",
+      6340
+    ]
+  ],
+  "sizes": [
+    [
+      "14px",
+      4073
+    ],
+    [
+      "13.3px",
+      932
+    ],
+    [
+      "15.4px",
+      203
+    ],
+    [
+      "12.6px",
+      198
+    ],
+    [
+      "11.9px",
+      176
+    ],
+    [
+      "19.6px",
+      174
+    ],
+    [
+      "11.2px",
+      152
+    ],
+    [
+      "23.8px",
+      144
+    ],
+    [
+      "22.4px",
+      129
+    ],
+    [
+      "18.2px",
+      64
+    ],
+    [
+      "25.2px",
+      54
+    ],
+    [
+      "17.5px",
+      18
+    ]
+  ],
+  "colors": [
+    [
+      "rgb(51, 51, 51)",
+      3698
+    ],
+    [
+      "rgb(238, 238, 238)",
+      643
+    ],
+    [
+      "rgb(102, 102, 102)",
+      471
+    ],
+    [
+      "rgb(255, 255, 255)",
+      382
+    ],
+    [
+      "rgb(78, 78, 78)",
+      292
+    ],
+    [
+      "rgb(255, 153, 0)",
+      261
+    ],
+    [
+      "rgb(85, 85, 85)",
+      220
+    ],
+    [
+      "rgb(68, 68, 68)",
+      156
+    ],
+    [
+      "rgb(106, 179, 68)",
+      70
+    ],
+    [
+      "rgb(64, 64, 64)",
+      65
+    ],
+    [
+      "rgb(119, 119, 119)",
+      35
+    ],
+    [
+      "rgb(221, 221, 221)",
+      30
+    ]
+  ],
+  "weights": [
+    [
+      "400",
+      4080
+    ],
+    [
+      "500",
+      1597
+    ],
+    [
+      "700",
+      663
+    ]
+  ],
+  "fontFaces": [
+    "Glyphicons Halflings normal unloaded",
+    "Montserrat 400 loaded",
+    "Montserrat 500 loaded",
+    "Montserrat 700 loaded",
+    "Font Awesome 5 Brands 400 loaded",
+    "Font Awesome 5 Free 400 loaded",
+    "Font Awesome 5 Free 900 loaded"
+  ],
+  "samples": [
+    {
+      "sel": "body",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgb(255, 255, 255)",
+      "w": 1440,
+      "h": 900,
+      "text": "О компании\nОплата и доставка\nПолитика безопасности\nЗакладки0"
+    },
+    {
+      "sel": "h1",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "25.2px",
+      "fw": "700",
+      "lh": "36px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 1270,
+      "h": 36,
+      "text": "Розетки и выключатели Werkel — интернет-магазин Barbax"
+    },
+    {
+      "sel": "h2",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "22.4px",
+      "fw": "700",
+      "lh": "32px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 1270,
+      "h": 32,
+      "text": "Что можно купить в магазине"
+    },
+    {
+      "sel": "h3",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "19.6px",
+      "fw": "700",
+      "lh": "28px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 1270,
+      "h": 28,
+      "text": "Подходят ли механизмы Werkel ко всем рамкам Werkel?"
+    },
+    {
+      "sel": "header",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 1440,
+      "h": 183,
+      "text": "О компании\nОплата и доставка\nПолитика безопасности\nЗакладки0"
+    },
+    {
+      "sel": "#top",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgb(245, 245, 245)",
+      "w": 1440,
+      "h": 34,
+      "text": "О компании\nОплата и доставка\nПолитика безопасности\nЗакладки0"
+    },
+    {
+      "sel": ".btn-primary",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14.63px",
+      "fw": "500",
+      "lh": "20.9px",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(255, 153, 0)",
+      "w": 0,
+      "h": 0,
+      "text": "Подробнее"
+    },
+    {
+      "sel": ".add_to_cart",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(255, 153, 0)",
+      "w": 271,
+      "h": 32,
+      "text": "В корзину"
+    },
+    {
+      "sel": ".product-thumb",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgb(255, 255, 255)",
+      "w": 303,
+      "h": 546,
+      "text": "Лидер продаж!\nW1171001/ Розетка с заземлением (белый)\na05112"
+    },
+    {
+      "sel": ".product-thumb .price",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "18.2px",
+      "fw": "700",
+      "lh": "26px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 271,
+      "h": 26,
+      "text": "323 ₽"
+    },
+    {
+      "sel": "footer",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(238, 238, 238)",
+      "bg": "rgb(68, 68, 68)",
+      "w": 1440,
+      "h": 447,
+      "text": "Будьте в центре событий - подпишитесь на наши новости! Новин"
+    },
+    {
+      "sel": "#logo",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 155,
+      "h": 45,
+      "text": ""
+    },
+    {
+      "sel": ".container",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 1300,
+      "h": 34,
+      "text": "О компании\nОплата и доставка\nПолитика безопасности\nЗакладки0"
+    },
+    {
+      "sel": ".menu",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(85, 85, 85)",
+      "bg": "rgb(245, 245, 245)",
+      "w": 303,
+      "h": 46,
+      "text": "КАТАЛОГ ТОВАРОВ\nРозетки и выключатели\nРамки werkel\nLED Подсв"
+    },
+    {
+      "sel": "#menu",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(85, 85, 85)",
+      "bg": "rgb(245, 245, 245)",
+      "w": 303,
+      "h": 46,
+      "text": "КАТАЛОГ ТОВАРОВ\nРозетки и выключатели\nРамки werkel\nLED Подсв"
+    },
+    {
+      "sel": "main",
+      "ff": "Montserrat, \"Courier New\", sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "lh": "20px",
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 1440,
+      "h": 3242,
+      "text": "LED ПОДСВЕТКА\nИзящное соотношение\nКупить сейчас!\nТЕРМОРЕГУЛЯ"
+    },
+    null,
+    null
+  ],
+  "css": [
+    "https://barbax.ru/catalog/view/theme/unishop2/stylesheet/merged.46c1fa1c65.min.css?v=2.9.3.0"
+  ],
+  "scripts": [
+    "https://mc.yandex.com/metrika-tags/_/tag_ec.js",
+    "https://mc.yandex.ru/metrika/tag.js",
+    "https://barbax.ru/catalog/view/theme/unishop2/js/merged.22fe4dfcae.min.js",
+    "https://www.googletagmanager.com/gtag/js?id=G-LTMD5VYWXK"
+  ],
+  "images": 47,
+  "lazy": 37,
+  "noAlt": 2,
+  "docH": 3872,
+  "containerW": 1300
+}
