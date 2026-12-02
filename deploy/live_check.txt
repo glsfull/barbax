@@ -1,7 +1,5 @@
 # Pages for .github/workflows/barbax-live-check.yml (screenshots + H1 diagnostics). Changing this file runs the check.
-# request: 3
-snapshot-options: --class barbax-h1 --css experiments/live/barbax_h1.css
-skip-verify
+# request: 4 (after the one-H1 deploy: verify --all + screenshots)
 https://barbax.ru/
 https://barbax.ru/ramki_werkel
 https://barbax.ru/termoregulyatory_werkel
