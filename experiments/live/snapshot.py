@@ -8,6 +8,8 @@ For every URL: OUT_DIR/<slug>.png (full page, 1366 px), OUT_DIR/<slug>.html and 
 text, ancestor chain, computed style, and the computed style of the same element rendered as <div class="h1 ...">
 (Bootstrap 3 styles `.h1` like `h1`). With --demote a second screenshot <slug>.demoted.png shows the page with all H1
 except the main heading turned into such divs, and the share of changed pixels is reported (needs Pillow).
+--css FILE adds a stylesheet before the demoted screenshot and --class NAME sets the class of the replacement <div>
+(preview of the real fix). report.json also lists every CSS rule of the first page whose selector mentions h1.
 """
 import json
 import os
@@ -29,9 +31,14 @@ JS_INFO = """(props) => Array.from(document.querySelectorAll('h1')).map((h, i) =
   const diff = props.filter(p => st[p] !== dst[p]);
   return {i, text: h.innerText.trim().slice(0, 80), cls: h.className, chain, style: st, div_diff: diff.map(p => [p, st[p], dst[p]])};
 })"""
-JS_DEMOTE = """(keep) => { let n = 0; Array.from(document.querySelectorAll('h1')).forEach((h, i) => { if (i === keep) return;
+JS_RULES = """() => { const out = []; const walk = (rules, media) => { for (const r of rules) {
+    if (r.cssRules && !r.selectorText) walk(r.cssRules, (media ? media + ' ' : '') + (r.conditionText || r.media && r.media.mediaText || ''));
+    else if (r.selectorText && /(^|[^\\w-])h1\\b|\\.h1\\b/i.test(r.selectorText)) out.push((media ? '@media ' + media + ' ' : '') + r.cssText); } };
+  for (const s of document.styleSheets) { try { walk(s.cssRules, s.media && s.media.mediaText || ''); } catch (e) { out.push('/* ' + s.href + ': ' + e + ' */'); } }
+  return out; }"""
+JS_DEMOTE = """([keep, css]) => { let n = 0; if (css) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); } Array.from(document.querySelectorAll('h1')).forEach((h, i) => { if (i === keep) return;
   const d = document.createElement('div'); for (const a of h.attributes) d.setAttribute(a.name, a.value);
-  d.className = (h.className ? h.className + ' ' : '') + 'h1'; d.innerHTML = h.innerHTML; h.replaceWith(d); n++; }); return n; }"""
+  d.className = (h.className ? h.className + ' ' : '') + CLS; d.innerHTML = h.innerHTML; h.replaceWith(d); n++; }); return n; }"""
 
 
 def slug(url):
@@ -56,6 +63,16 @@ def changed_share(a, b):
 def main():
     a = sys.argv[1:]
     demote = '--demote' in a
+    css = ''
+    if '--css' in a:  # CSS file added to the page before the demoted screenshot (preview of the real fix)
+        k = a.index('--css')
+        css = open(a[k + 1], encoding='utf-8').read()
+        del a[k:k + 2]
+    cls = 'h1'
+    if '--class' in a:  # class of the replacement <div> (default: h1)
+        k = a.index('--class')
+        cls = a[k + 1]
+        del a[k:k + 2]
     a = [x for x in a if x != '--demote']
     out, urls = a[0], a[1:]
     os.makedirs(out, exist_ok=True)
@@ -72,11 +89,13 @@ def main():
                 f.write(pg.content())
             info = pg.evaluate(JS_INFO, PROPS)
             item = {'url': url, 'title': pg.title(), 'h1': info}
+            if not report:
+                item['css_h1_rules'] = pg.evaluate(JS_RULES)
             if demote and len(info) > 1:
                 main_i = next((h['i'] for h in info if not any('column' in c or 'module' in c or 'html' in c
                                                               for c in h['chain'])), 0)
                 item['main_h1'] = main_i
-                item['demoted'] = pg.evaluate(JS_DEMOTE, main_i)
+                item['demoted'] = pg.evaluate(JS_DEMOTE.replace('CLS', json.dumps(cls)), [main_i, css])
                 pg.wait_for_timeout(300)
                 pg.screenshot(path=os.path.join(out, s + '.demoted.png'), full_page=True)
                 item['changed_pixels_share'] = changed_share(os.path.join(out, s + '.png'),

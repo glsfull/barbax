@@ -1,5 +1,6 @@
 # Pages for .github/workflows/barbax-live-check.yml (screenshots + H1 diagnostics). Changing this file runs the check.
-# request: 1
+# request: 2
+skip-verify
 https://barbax.ru/
 https://barbax.ru/ramki_werkel
 https://barbax.ru/termoregulyatory_werkel
