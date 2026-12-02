@@ -22,6 +22,7 @@
  *   - noindex,follow on internal search results, compare and the one-brand manufacturer list;
  *   - Title/Description/H1 for pages without their own meta fields (contacts, specials) from the setting
  *     barbax_seo_route_meta (oc_setting, serialized JSON {"route": {"title":…, "description":…, "h1":…}});
+ *   - live price: "Цена N ₽, <stock>." in product meta descriptions is refreshed from the product on every request;
  *   - meta template: products/categories with an empty meta_title or meta_description (cards added after this
  *     package) get "{name} Werkel {SKU} — купить в Barbax" and a description of up to 160 characters (metaTemplate()); hand-written meta from the package always wins;
  *   - alt = page H1 for images inside the category/information text that have no alt (4 found by the audit);
@@ -171,6 +172,9 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		if (!$row || empty($row['name'])) {
 			return;
 		}
+		if ($type === 'product' && !empty($data['description'])) {
+			$data['description'] = $this->livePrice($data['description'], $row);
+		}
 		$noTitle = trim(isset($row['meta_title']) ? $row['meta_title'] : '') === '';
 		$noDesc = trim(isset($row['meta_description']) ? $row['meta_description'] : '') === '';
 		if (!$noTitle && !$noDesc) {
@@ -186,6 +190,43 @@ class ControllerExtensionBarbaxSeo extends Controller {
 			$data['description'] = htmlspecialchars($desc, ENT_COMPAT, 'UTF-8');
 		}
 		$this->debug('meta template for ' . $route . ': ' . $title);
+	}
+
+	/**
+	 * Product meta descriptions from the package say "Цена 5 675 ₽, в наличии." (values of the crawl on 01.12.2026).
+	 * The phrase is rewritten on every request with the current price (special first, tax as on the product card) and
+	 * stock, so the snippet never shows an outdated price. Other currencies than RUB or hidden prices: the phrase
+	 * is removed instead of showing a wrong value.
+	 */
+	private function livePrice($description, $row) {
+		$price = (float)(!empty($row['special']) ? $row['special'] : (isset($row['price']) ? $row['price'] : 0));
+		if ($price > 0 && $this->config->get('config_tax') && isset($row['tax_class_id'])) {
+			$price = $this->tax->calculate($price, $row['tax_class_id'], true);
+		}
+		$hidden = $this->config->get('config_customer_price') && !$this->customer->isLogged();
+		$rub = in_array((string)$this->config->get('config_currency'), array('', 'RUB', 'RUR'), true);
+		$status = isset($row['stock_status']) ? html_entity_decode($row['stock_status'], ENT_QUOTES, 'UTF-8') : '';
+		$quantity = isset($row['quantity']) ? (int)$row['quantity'] : 0;
+		return self::replacePrice($description, ($hidden || !$rub) ? 0 : $price, $quantity, $status);
+	}
+
+	/** "Цена N ₽, <stock>." -> current values (escaped like ocStore meta); price 0 removes the phrase. */
+	public static function replacePrice($description, $price, $quantity, $status) {
+		$rx = '/Цена [\d\x{00a0}\x{202f} ]+ ₽, [^.]*\.\s*/u';
+		if (!preg_match($rx, $description)) {
+			return $description;
+		}
+		if ($price <= 0) {
+			return trim(preg_replace('/\s{2,}/u', ' ', preg_replace($rx, '', $description)));
+		}
+		$low = mb_strtolower($status, 'UTF-8');
+		if ($quantity > 0 || mb_strpos($low, 'есть') !== false || (mb_strpos($low, 'налич') !== false && mb_strpos($low, 'нет') === false)) {
+			$stock = 'в наличии';
+		} else {
+			$stock = $low !== '' ? $low : 'под заказ';
+		}
+		$phrase = 'Цена ' . number_format(round($price), 0, '', ' ') . ' ₽, ' . htmlspecialchars($stock, ENT_COMPAT, 'UTF-8') . '. ';
+		return rtrim(preg_replace($rx, str_replace(array('\\', '$'), array('\\\\', '\\$'), $phrase), $description, 1));
 	}
 
 	/** view/common/header/before */

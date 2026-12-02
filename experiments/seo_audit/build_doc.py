@@ -301,7 +301,7 @@ for path, d in CF.P.items():
     n = len(items)
     total = int(cats[path].get('total_products') or n) if path in cats else n
     cl = ', '.join(sorted(colours))
-    fact = (f'На момент аудита ({AUDIT_DATE}) в серии {name} {total} {plural(total, "позиция", "позиции", "позиций")}: '
+    fact = (f'В серии {name} {total} {plural(total, "позиция", "позиции", "позиций")}: '
             f'рамки {posts_phrase(posts)} в {len(colours)} {plural(len(colours), "цвете", "цветах", "цветах")} — {cl}. ')
     if mats:
         fact += f'Материал по карточкам товаров — {", ".join(m for m, _ in mats.most_common(2))}. '
@@ -637,7 +637,7 @@ def assortment_section(path, d):
             types[a['Тип изделия'].strip().lower()] += 1
     head = GT.pick(['Ассортимент и цены', 'Что есть в наличии и сколько стоит', 'Модели и цены в разделе'], path, 'h')
     L = [f'## {head}']
-    s1 = f'На {AUDIT_DATE} здесь {total} {plural(total, "товар", "товара", "товаров")}'
+    s1 = f'В разделе {total} {plural(total, "товар", "товара", "товаров")}'
     subs = [x for x in (r.get('subcats') or []) if path_of(x[1]) in cats]
     if subs:
         s1 += f' и {len(subs)} {plural(len(subs), "подраздел", "подраздела", "подразделов")}: ' + ', '.join(x[0] for x in subs[:8]) + ('…' if len(subs) > 8 else '')

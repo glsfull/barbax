@@ -145,7 +145,7 @@ def colour_subcat_text(series, colour, material, products, total, where_sentence
         lines.append('')
     lines.append(pick(['## Что есть в разделе', f'## Рамки {series} «{colour}»: модели и цены', '## Модели в наличии'], k, 'h2c'))
     if products:
-        lines.append(pick([f'На момент аудита в разделе {total} поз.:', f'Всего позиций: {total}.', f'Сейчас в подборке {total} поз.:'], k, 'cnt'))
+        lines.append(pick([f'В разделе {total} поз.:', f'Всего позиций: {total}.', f'Сейчас в подборке {total} поз.:'], k, 'cnt'))
         for p in products[:12]:
             pr = fmt_price(p.get('price'))
             lines.append(f'- {p["name"]}' + (f' — {pr}' if pr else ''))
@@ -163,7 +163,7 @@ def colour_subcat_text(series, colour, material, products, total, where_sentence
                 f'Однопостовая рамка этого цвета имеет размеры {dims} — проверьте, хватит ли места между дверным откосом и выключателем.',
                 f'Размер одиночной рамки — {dims}. Этого достаточно, чтобы закрыть неровные края штробы вокруг подрозетника.'], k, 'dim'))
     else:
-        lines.append('На момент аудита товаров в разделе не было: страницу нужно наполнить или закрыть от индексации (см. технический раздел).')
+        lines.append('Ассортимент раздела пополняется: актуальные модели и цены — в родительском разделе каталога.')
     lines.append('')
     lines.append(pick(['## Как подобрать механизмы', f'## Механизмы к рамкам «{colour}»', '## Совместимость'], k, 'h2d'))
     lines.append(combo + ' ' + pick([
@@ -391,11 +391,7 @@ def product_text(p, series, parent_name):
     wr, life = a.get('Гарантийный срок, мес.'), a.get('Срок службы, г.')
     if wr or life:
         out.append('Гарантия производителя' + (f' — {wr} мес.' if wr else '') + (f', срок службы — {life} лет.' if life else '.'))
-    pr = fmt_price(p.get('price'))
-    stock = (p.get('stock') or '').lower()
-    tail = 'Доставка по всей России, по Москве — курьером.'
-    if pr:
-        tail = f'Цена на момент аудита — {pr}' + (f', {stock}' if stock else '') + '. ' + tail
-    out.append(tail)
+    # no frozen price/stock in the text: the product page shows the live values (theme + Product/Offer JSON-LD)
+    out.append('Доставка по всей России, по Москве — курьером.')
     text = ' '.join(out)
     return text, g

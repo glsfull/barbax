@@ -328,6 +328,18 @@ def page_meta(text):
             'jsonld': len(re.findall(r'application/ld\+json', text))}
 
 
+LIVE_PRICE = re.compile(r'Цена [\d\u00a0\u202f ]+ ₽, [^.]*\.\s*')
+
+
+def same_description(live, planned):
+    """seo.php refreshes "Цена N ₽, <stock>." in product descriptions from the product card, so that phrase
+    may legitimately differ from pages_seo.csv (and disappears when the price is 0 or hidden)."""
+    if live is None or planned is None:
+        return live == planned
+    norm = lambda s: re.sub(r'\s+', ' ', LIVE_PRICE.sub('', s)).strip()
+    return norm(live) == norm(planned)
+
+
 def verify(site, sample=40):
     rows = list(csv.DictReader(open(os.path.join(REPO, 'pages_seo.csv'), encoding='utf-8')))
     key = [r for r in rows if r['page_type'] not in ('product', 'colour')][:sample]
@@ -344,8 +356,8 @@ def verify(site, sample=40):
             errs.append('status %s' % st)
         if m['title'] != r['title']:
             errs.append('title %r' % m['title'])
-        if m['description'] != r['description']:
-            errs.append('description differs')
+        if not same_description(m['description'], r['description']):
+            errs.append('description %r' % m['description'])
         if len(m['h1']) != 1:
             errs.append('%d H1' % len(m['h1']))
         if not m['canonical']:

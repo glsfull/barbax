@@ -56,5 +56,12 @@ twice = deploy.merge_htaccess(once, block)
 check(once.startswith(deploy.HT_BEGIN) and 'index.php?_route_' in once, 'block first, ocStore rules kept')
 check(twice == once and twice.count(deploy.HT_BEGIN) == 1, 'merge is idempotent')
 
+# verify(): the live price phrase in product descriptions is refreshed by seo.php and may differ
+plan = 'Розетка W1171701. Цена 5 675 ₽, в наличии. Доставка по России.'
+check(deploy.same_description('Розетка W1171701. Цена 4 990 ₽, под заказ. Доставка по России.', plan), 'live price may differ')
+check(deploy.same_description('Розетка W1171701. Доставка по России.', plan), 'phrase may be removed')
+check(not deploy.same_description('Другая розетка. Цена 5 675 ₽, в наличии. Доставка по России.', plan), 'other text differs')
+check(not deploy.same_description(None, plan) and deploy.same_description(None, None), 'missing description')
+
 print('%d check(s) failed' % fail if fail else 'all checks passed')
 sys.exit(1 if fail else 0)
