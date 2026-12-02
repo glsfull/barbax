@@ -7,6 +7,8 @@ INSERT INTO oc_event (code, `trigger`, action, status, sort_order) VALUES
 ('barbax_seo', 'catalog/view/information/contact/before', 'extension/barbax/seo/headingBefore', 1, 0),
 ('barbax_seo', 'catalog/view/product/special/before', 'extension/barbax/seo/headingBefore', 1, 0),
 ('barbax_seo', 'catalog/view/product/category/before', 'extension/barbax/seo/categoryBefore', 1, 0),
+('barbax_seo', 'catalog/view/product/product/before', 'extension/barbax/seo/modulesBefore', 1, 0),
+('barbax_seo', 'catalog/view/information/information/before', 'extension/barbax/seo/modulesBefore', 1, 0),
 ('barbax_seo', 'catalog/view/common/home/after', 'extension/barbax/seo/home', 1, 0),
 ('barbax_seo', 'catalog/view/product/category/after', 'extension/barbax/seo/category', 1, 0),
 ('barbax_seo', 'catalog/view/product/product/after', 'extension/barbax/seo/product', 1, 0),

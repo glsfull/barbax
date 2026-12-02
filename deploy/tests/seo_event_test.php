@@ -72,6 +72,20 @@ $cat = array('description' => '<p>text</p>');
 $c->categoryBefore($route, $cat);
 check($cat['description'] === '', 'SEO text only on page 1');
 
+// one H1 per page: module headings in the layout positions are demoted, the page heading is not touched
+$req->get = array('route' => 'product/category', 'path' => '24');
+$cat = array('heading_title' => 'Рамки Werkel', 'description' => '<h1>не трогать</h1>',
+             'column_left' => '<div class="html"><h1 style="color:red">Розетки</h1><H1 class="title big">Выключатели</h1 ></div>',
+             'content_bottom' => "<h1>Тёплый\n<b>пол</b></h1><h10>x</h10><h1x>", 'content_top' => '<h2>ok</h2>', 'column_right' => array());
+$c->categoryBefore($route, $cat);
+check($cat['column_left'] === '<div class="html"><div class="h1" style="color:red">Розетки</div><div class="h1 title big">Выключатели</div></div>', 'demote column_left: ' . $cat['column_left']);
+check($cat['content_bottom'] === "<div class=\"h1\">Тёплый\n<b>пол</b></div><h10>x</h10><h1x>", 'demote multi-line, other tags kept: ' . $cat['content_bottom']);
+check($cat['description'] === '<h1>не трогать</h1>' && $cat['content_top'] === '<h2>ok</h2>' && $cat['column_right'] === array(), 'description and other positions untouched');
+$n = 0;
+check(ControllerExtensionBarbaxSeo::demoteH1("<h1 class='a'>x</h1><h1>y</h1>", $n) === "<div class='h1 a'>x</div><div class=\"h1\">y</div>" && $n === 2, 'demoteH1 count and single quotes');
+$prod = array('content_bottom' => '<h1>x</h1>');
+check($c->modulesBefore($route, $prod) === null && $prod['content_bottom'] === '<div class="h1">x</div>', 'modulesBefore on product/information');
+
 // search: noindex, follow
 $req->get = array('route' => 'product/search', 'search' => 'x');
 $data = array('title' => 'Поиск', 'links' => array());

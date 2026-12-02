@@ -43,6 +43,8 @@ EVENTS = [
     ('catalog/view/information/contact/before', 'extension/barbax/seo/headingBefore'),
     ('catalog/view/product/special/before', 'extension/barbax/seo/headingBefore'),
     ('catalog/view/product/category/before', 'extension/barbax/seo/categoryBefore'),
+    ('catalog/view/product/product/before', 'extension/barbax/seo/modulesBefore'),
+    ('catalog/view/information/information/before', 'extension/barbax/seo/modulesBefore'),
     ('catalog/view/common/home/after', 'extension/barbax/seo/home'),
     ('catalog/view/product/category/after', 'extension/barbax/seo/category'),
     ('catalog/view/product/product/after', 'extension/barbax/seo/product'),

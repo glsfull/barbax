@@ -8,6 +8,8 @@
  *   catalog/view/information/contact/before        -> extension/barbax/seo/headingBefore
  *   catalog/view/product/special/before            -> extension/barbax/seo/headingBefore
  *   catalog/view/product/category/before           -> extension/barbax/seo/categoryBefore
+ *   catalog/view/product/product/before            -> extension/barbax/seo/modulesBefore
+ *   catalog/view/information/information/before    -> extension/barbax/seo/modulesBefore
  *   catalog/view/common/home/after                 -> extension/barbax/seo/home
  *   catalog/view/product/category/after            -> extension/barbax/seo/category
  *   catalog/view/product/product/after             -> extension/barbax/seo/product
@@ -25,6 +27,7 @@
  *   - live price: "Цена N ₽, <stock>." in product meta descriptions is refreshed from the product on every request;
  *   - meta template: products/categories with an empty meta_title or meta_description (cards added after this
  *     package) get "{name} Werkel {SKU} — купить в Barbax" and a description of up to 160 characters (metaTemplate()); hand-written meta from the package always wins;
+ *   - one H1 per page: <h1> inside HTML modules of the layout columns becomes <div class="h1"> (demoteH1());
  *   - alt = page H1 for images inside the category/information text that have no alt (4 found by the audit);
  *   - JSON-LD: Organization + WebSite/SearchAction + Store (LocalBusiness) on the home page, Store on contacts,
  *     ItemList on categories, FAQPage on every page whose description contains <div class="seo-faq">.
@@ -282,12 +285,49 @@ class ControllerExtensionBarbaxSeo extends Controller {
 		return null;
 	}
 
-	/** view/product/category/before: the SEO text is shown only on the first page of a category. */
+	/** view/product/category/before: the SEO text is shown only on the first page of a category; one H1. */
 	public function categoryBefore(&$route, &$data) {
 		if ($this->page() > 1 && isset($data['description'])) {
 			$data['description'] = '';
 		}
+		$this->demoteModules($data);
 		return null;
+	}
+
+	/** view/product/product/before, view/information/information/before: one H1 per page. */
+	public function modulesBefore(&$route, &$data) {
+		$this->demoteModules($data);
+		return null;
+	}
+
+	/**
+	 * HTML modules placed in the layout columns (e.g. «розетки и выключатели h1», «Терморегуляторы низ») use <h1>
+	 * for their own headings, so /ramki_werkel had 10 H1 and /termoregulyatory_werkel 22. The page heading of the
+	 * template stays the only <h1>; module headings become <div class="h1"> (same Bootstrap 3 look, no H1 meaning).
+	 */
+	private function demoteModules(&$data) {
+		foreach (array('column_left', 'column_right', 'content_top', 'content_bottom') as $key) {
+			if (!empty($data[$key]) && is_string($data[$key]) && stripos($data[$key], '<h1') !== false) {
+				$n = 0;
+				$data[$key] = self::demoteH1($data[$key], $n);
+				$this->debug($n . ' module H1 demoted in ' . $key . ' of ' . $this->route());
+			}
+		}
+	}
+
+	/** <h1 attrs>…</h1> -> <div attrs class="h1 …">…</div>; $count gets the number of replaced headings. */
+	public static function demoteH1($html, &$count = 0) {
+		$count = 0;
+		return preg_replace_callback('#<h1\b([^>]*)>(.*?)</h1\s*>#is', function ($m) use (&$count) {
+			$count++;
+			$attrs = $m[1];
+			if (preg_match('#\bclass\s*=\s*(["\'])(.*?)\1#is', $attrs)) {
+				$attrs = preg_replace('#\bclass\s*=\s*(["\'])(.*?)\1#is', 'class=${1}h1 ${2}${1}', $attrs, 1);
+			} else {
+				$attrs = ' class="h1"' . $attrs;
+			}
+			return '<div' . $attrs . '>' . $m[2] . '</div>';
+		}, $html);
 	}
 
 	/** view/common/home/after */

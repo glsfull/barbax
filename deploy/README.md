@@ -15,7 +15,7 @@
 | Файл | Что делает |
 |---|---|
 | `upload/catalog/controller/extension/barbax/seo.php` | Обработчики событий: canonical (категории, пагинация, бренды, статьи), `noindex,follow` для поиска/сравнения/списка производителей, «— страница N» в title, текст категории только на 1-й странице, alt (= H1) для картинок без alt в тексте категорий и статей, мета и H1 для «Контактов» и «Акций», мета-шаблон Title/Description для новых товаров и разделов с пустыми мета-полями, текущие цена и наличие во фразе «Цена N ₽, …» мета товаров, JSON-LD (Organization, WebSite+SearchAction, Store/LocalBusiness, ItemList, FAQPage), чистка `sitemap.xml` от повторов |
-| `sql/01_events.sql` | Регистрирует 11 событий `barbax_seo` в `oc_event` |
+| `sql/01_events.sql` | Регистрирует 13 событий `barbax_seo` в `oc_event` |
 | `sql/02_categories.sql` | Title/Description/H1 + SEO-текст + FAQ для 134 категорий (разделы, серии, цвета) |
 | `sql/03_products.sql` | Title/Description/H1 + описание + FAQ для 1089 товаров |
 | `sql/04_information.sql` | Мета (и текст для «Оплата и доставка», «О компании») 7 информационных страниц |
