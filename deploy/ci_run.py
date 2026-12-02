@@ -31,7 +31,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 ALLOWED_COMMANDS = ('check', 'backup', 'deploy', 'verify', 'rollback', 'plan')
-ALLOWED_FLAGS = ('--dry-run', '--include-cache', '--skip-backup', '--db', '--essential')
+ALLOWED_FLAGS = ('--dry-run', '--include-cache', '--skip-backup', '--db', '--essential', '--all')
 TAG = 'barbax-creds'
 
 

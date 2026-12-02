@@ -1,0 +1,36 @@
+name: barbax-live-check
+# Read-only check of the live site from a GitHub runner (the agent host cannot reach Beget). Uses no credentials:
+#   * deploy.py verify --all  - title/description/H1/canonical of every page in pages_seo.csv, redirects, robots, sitemap;
+#   * experiments/live/snapshot.py - full-page screenshots and H1 diagnostics of the pages listed in deploy/live_check.txt.
+on:
+  push:
+    paths:
+      - deploy/live_check.txt
+      - .github/workflows/barbax-live-check.yml
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify every page
+        run: python3 -I deploy/deploy.py verify --all 2>&1 | tee verify.log
+        continue-on-error: true
+      - name: Install Playwright
+        run: |
+          pip install --quiet playwright pillow
+          python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Screenshots and H1 diagnostics
+        run: |
+          grep -v '^#' deploy/live_check.txt | grep -o 'https://[^ ]*' > urls.txt
+          python3 experiments/live/snapshot.py shots --demote $(cat urls.txt) 2>&1 | tee snapshot.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: barbax-live-check
+          path: |
+            verify.log
+            snapshot.log
+            shots/
+          retention-days: 14
